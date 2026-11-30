@@ -14,9 +14,11 @@ using DonationHub.Application.Features.Categories.Commands.DeleteCategory;
 using DonationHub.Application.Features.Categories.Commands.UpdateCategory;
 using DonationHub.Application.Features.Categories.Queries.GetAllCategories;
 using DonationHub.Application.Features.Category.DTOs.Responses;
+using DonationHub.Application.Features.DTOs.Responses;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Domain.Constants;
 using DonationHub.Domain.Entities;
+using DonationHub.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -125,12 +127,29 @@ namespace DonationHub.Api.Controllers.V1
 
         [AllowAnonymous]
         [HttpGet]
-        [ProducesResponseType(typeof(IReadOnlyList<CampaignListItemResponseDto>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IReadOnlyList<CampaignListItemResponseDto>>> GetAll(CancellationToken ct)
+        [ProducesResponseType(typeof(PagedResponse<CampaignListItemResponseDto>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<PagedResponse<CampaignListItemResponseDto>>> GetAll([FromQuery] string? search,
+            [FromQuery] Guid? categoryId,
+            [FromQuery] CampaignStatus? status,
+            [FromQuery] string? sortBy,
+            [FromQuery] bool descending = true,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken ct = default)
         {
             var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
-            var result = await _mediator.Send(new GetAllCampaignsQuery(language), ct);
+            var query = new GetAllCampaignsQuery(
+                language,
+                search,
+                categoryId,
+                status,
+                sortBy,
+                descending,
+                pageNumber,
+                pageSize);
+
+            var result = await _mediator.Send(query, ct);
 
             if (result.IsFailure)
                 return result.ToProblem(HttpContext);
@@ -140,12 +159,19 @@ namespace DonationHub.Api.Controllers.V1
 
         [AllowAnonymous]
         [HttpGet("success-stories")]
-        [ProducesResponseType(typeof(IReadOnlyList<CampaignListItemResponseDto>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IReadOnlyList<CampaignListItemResponseDto>>> GetAllSuccessStories(CancellationToken ct)
+        [ProducesResponseType(typeof(PagedResponse<CampaignListItemResponseDto>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<PagedResponse<CampaignListItemResponseDto>>> GetAllSuccessStories(
+            [FromQuery] string? sortBy,
+            [FromQuery] bool descending = true,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 20,
+            CancellationToken ct = default)
         {
             var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
-            var result = await _mediator.Send(new GetAllCampaignSuccessStoriesQuery(language), ct);
+            var query = new GetAllCampaignSuccessStoriesQuery(language, sortBy, descending, pageNumber, pageSize);
+
+            var result = await _mediator.Send(query, ct);
 
             if (result.IsFailure)
                 return result.ToProblem(HttpContext);
@@ -174,9 +200,12 @@ namespace DonationHub.Api.Controllers.V1
 
         [Authorize(Roles = Roles.CampaignManager)]
         [HttpGet("mine")]
-        public async Task<ActionResult> GetMyCampaigns([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
+        public async Task<ActionResult> GetMyCampaigns([FromQuery] string? sortBy, 
+            [FromQuery] bool descending = true, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
         {
-            var result = await _mediator.Send(new GetMyCampaignsQuery(pageNumber, pageSize), ct);
+            var query = new GetMyCampaignsQuery(sortBy, descending, pageNumber, pageSize);
+
+            var result = await _mediator.Send(query, ct);
 
             if (result.IsFailure)
                 return result.ToProblem(HttpContext);

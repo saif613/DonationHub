@@ -1,4 +1,5 @@
 ﻿using DonationHub.Application.Features.Campaigns.DTOs.Response;
+using DonationHub.Application.Features.DTOs.Responses;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Domain.Common.Results;
 using MediatR;
@@ -8,7 +9,7 @@ using System.Text;
 
 namespace DonationHub.Application.Features.Campaigns.Queries.GetAllCampaignSuccessStories
 {
-    public sealed class GetAllCampaignSuccessStoriesHandler : IRequestHandler<GetAllCampaignSuccessStoriesQuery, Result<IReadOnlyList<CampaignListItemResponseDto>>>
+    public sealed class GetAllCampaignSuccessStoriesHandler : IRequestHandler<GetAllCampaignSuccessStoriesQuery, Result<PagedResponse<CampaignListItemResponseDto>>>
     {
         private readonly ICampaignRepository _campaignRepository;
         private readonly TimeProvider _timeProvider;
@@ -20,9 +21,13 @@ namespace DonationHub.Application.Features.Campaigns.Queries.GetAllCampaignSucce
         }
 
         private DateTime GetUtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
-        public async Task<Result<IReadOnlyList<CampaignListItemResponseDto>>> Handle(GetAllCampaignSuccessStoriesQuery request, CancellationToken ct)
+        public async Task<Result<PagedResponse<CampaignListItemResponseDto>>> Handle(GetAllCampaignSuccessStoriesQuery request, CancellationToken ct)
         {
-            var campaigns = await _campaignRepository.GetAllCompletedAsync(ct);
+            var pageNumber = Math.Max(1, request.PageNumber);
+            var pageSize = Math.Clamp(request.PageSize, 1, 50);
+
+            var (campaigns, totalRecords) =
+               await _campaignRepository.GetSuccessStoriesPagedAsync(request.SortBy, request.Descending, pageNumber, pageSize, ct);
 
             var isArabic = request.Language == "ar";
 
@@ -54,7 +59,9 @@ namespace DonationHub.Application.Features.Campaigns.Queries.GetAllCampaignSucce
                 );
             }).ToList();
 
-            return Result.Success<IReadOnlyList<CampaignListItemResponseDto>>(response);
+            var pagedResponse = new PagedResponse<CampaignListItemResponseDto>(response, pageNumber, pageSize, totalRecords);
+
+            return Result.Success<PagedResponse<CampaignListItemResponseDto>>(pagedResponse);
         }
     }
 }
