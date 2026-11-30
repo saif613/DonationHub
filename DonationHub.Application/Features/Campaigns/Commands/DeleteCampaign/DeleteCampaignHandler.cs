@@ -1,4 +1,5 @@
 ﻿using DonationHub.Application.Interfaces.Repositories;
+using DonationHub.Application.Interfaces.Services;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Domain.Common.Results;
 using MediatR;
@@ -12,11 +13,12 @@ namespace DonationHub.Application.Features.Campaigns.Commands.DeleteCampaign
     {
         private readonly ICampaignRepository _campaignRepository;
         private readonly IUnitOfWork _unitOfWork;
-
-        public DeleteCampaignHandler(ICampaignRepository campaignRepository, IUnitOfWork unitOfWork)
+        private readonly ICampaignOwnershipService _campaignOwnershipService;
+        public DeleteCampaignHandler(ICampaignRepository campaignRepository, IUnitOfWork unitOfWork, ICampaignOwnershipService campaignOwnershipService)
         {
             _campaignRepository = campaignRepository;
             _unitOfWork = unitOfWork;
+            _campaignOwnershipService = campaignOwnershipService;
         }
         public async Task<Result> Handle(DeleteCampaignCommand request, CancellationToken ct)
         {
@@ -25,16 +27,21 @@ namespace DonationHub.Application.Features.Campaigns.Commands.DeleteCampaign
             if (campaign is null)
                 return Errors.Campaign.NotFound;
 
+            if (!_campaignOwnershipService.CanManage(campaign))
+                return Errors.Campaign.NotFound;
+
             var isCampaignHasDonation = await _campaignRepository.IsCampaignHasDonation(request.Id, ct);
 
             if (isCampaignHasDonation)
                 _campaignRepository.Delete(campaign);
 
-           await _campaignRepository.HardDeleteAsync(request.Id, ct);
+           else
+                await _campaignRepository.HardDeleteAsync(request.Id, ct);
 
-            await _unitOfWork.SaveChangesAsync(ct);
 
-            return Result.Success();
+           await _unitOfWork.SaveChangesAsync(ct);
+
+           return Result.Success();
         }
     }
 }

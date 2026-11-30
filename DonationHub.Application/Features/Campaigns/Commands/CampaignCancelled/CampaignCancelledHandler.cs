@@ -15,13 +15,14 @@ namespace DonationHub.Application.Features.Campaigns.Commands.CampaignCancelled
         private readonly TimeProvider _timeProvider;
         private readonly ICurrentUserService _currentUser;
         private readonly ICampaignRepository _campaignRepository;
-
-        public CampaignCancelledHandler(IUnitOfWork unitOfWork, TimeProvider timeProvider, ICurrentUserService currentUser, ICampaignRepository campaignRepository)
+        private readonly ICampaignOwnershipService _campaignOwnershipService;
+        public CampaignCancelledHandler(IUnitOfWork unitOfWork, TimeProvider timeProvider, ICurrentUserService currentUser, ICampaignRepository campaignRepository, ICampaignOwnershipService campaignOwnershipService)
         {
             _unitOfWork = unitOfWork;
             _timeProvider = timeProvider;
             _currentUser = currentUser;
             _campaignRepository = campaignRepository;
+            _campaignOwnershipService = campaignOwnershipService;
         }
 
         private DateTime GetUtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
@@ -31,6 +32,9 @@ namespace DonationHub.Application.Features.Campaigns.Commands.CampaignCancelled
             var campaignExist = await _campaignRepository.GetByIdAsync(request.Id, ct);
 
             if (campaignExist is null)
+                return Errors.Campaign.NotFound;
+
+            if (!_campaignOwnershipService.CanManage(campaignExist))
                 return Errors.Campaign.NotFound;
 
             var isCampaignActive = await _campaignRepository.IsCampaignActive(request.Id, ct);

@@ -1,17 +1,9 @@
-﻿using DonationHub.Application.Features.Campaigns.DTOs;
-using DonationHub.Application.Features.Campaigns.DTOs.Response;
-using DonationHub.Application.Features.Campaigns.Response.DTOs;
+﻿using DonationHub.Application.Features.Campaigns.Response.DTOs;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Domain.Common.Results;
-using DonationHub.Domain.Entities;
-using DonationHub.Domain.ValueObjects;
 using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using static DonationHub.Domain.Common.Results.Errors;
 using Campaign = DonationHub.Domain.Entities.Campaign;
 
 namespace DonationHub.Application.Features.Campaigns.Commands.CreateCampaign

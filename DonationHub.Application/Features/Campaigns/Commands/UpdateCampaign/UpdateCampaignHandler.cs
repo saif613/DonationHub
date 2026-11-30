@@ -22,14 +22,16 @@ namespace DonationHub.Application.Features.Campaigns.Commands.UpdateCampaign
         private readonly TimeProvider _timeProvider;
         private readonly ICurrentUserService _currentUser;
         private readonly ICategoryRepository _categoryRepository;
+        private readonly ICampaignOwnershipService _campaignOwnershipService;
 
-        public UpdateCampaignHandler(IUnitOfWork unitOfWork, ICampaignRepository campaignRepository, TimeProvider timeProvider, ICurrentUserService currentUser, ICategoryRepository categoryRepository)
+        public UpdateCampaignHandler(IUnitOfWork unitOfWork, ICampaignRepository campaignRepository, TimeProvider timeProvider, ICurrentUserService currentUser, ICategoryRepository categoryRepository, ICampaignOwnershipService campaignOwnershipService)
         {
             _unitOfWork = unitOfWork;
             _campaignRepository = campaignRepository;
             _timeProvider = timeProvider;
             _currentUser = currentUser;
             _categoryRepository = categoryRepository;
+            _campaignOwnershipService = campaignOwnershipService;
         }
 
         private DateTime GetUtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
@@ -51,6 +53,9 @@ namespace DonationHub.Application.Features.Campaigns.Commands.UpdateCampaign
             var campaignExists = await _campaignRepository.GetByIdAsync(request.Id, ct);
 
             if (campaignExists is null)
+                return Errors.Campaign.NotFound;
+
+            if (!_campaignOwnershipService.CanManage(campaignExists))
                 return Errors.Campaign.NotFound;
 
             var categoryExists = await _categoryRepository.GetByIdAsync(request.CategoryId, ct);
