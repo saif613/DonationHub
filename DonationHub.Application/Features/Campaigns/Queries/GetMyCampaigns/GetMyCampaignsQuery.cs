@@ -8,6 +8,10 @@ using System.Text;
 
 namespace DonationHub.Application.Features.Campaigns.Queries.GetMyCampaigns
 {
-    public record GetMyCampaignsQuery(int PageNumber = 1, int PageSize = 10) : IRequest<Result<PagedResponse<MyCampaignResponseDto>>>;
+    public record GetMyCampaignsQuery(
+        string? SortBy = null,
+        bool Descending = true,
+        int PageNumber = 1,
+        int PageSize = 10) : IRequest<Result<PagedResponse<MyCampaignResponseDto>>>;
 
 }

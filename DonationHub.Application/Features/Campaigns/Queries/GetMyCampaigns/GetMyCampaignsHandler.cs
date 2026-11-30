@@ -24,22 +24,25 @@ namespace DonationHub.Application.Features.Campaigns.Queries.GetMyCampaigns
             if (userId is null)
                 return Errors.Auth.Unauthorized;
 
-            var (campaigns, totalCount) = await _campaignRepository.GetMyCampaignsPagedAsync(userId.Value, request.PageNumber, request.PageSize, ct);
+            var pageNumber = Math.Max(1, request.PageNumber);
+            var pageSize = Math.Clamp(request.PageSize, 1, 50);
+
+            var (campaigns, totalCount) = await _campaignRepository.GetMyCampaignsPagedAsync(userId.Value, request.SortBy,request.Descending, request.PageNumber, request.PageSize, ct);
 
             var data = campaigns.Select(c => new MyCampaignResponseDto(
-            c.Id,
-            c.TitleAr,
-            c.TitleEn,
-            c.DescriptionAr,
-            c.DescriptionEn,
-            c.GoalAmount.Amount,
-            c.GoalAmount.Currency,
-            c.RaisedAmount,
-            c.EndDate,
-            c.CategoryId,
-            c.BannerFileName,
-            c.Status
-        )).ToList();
+                c.Id,
+                c.TitleAr,
+                c.TitleEn,
+                c.DescriptionAr,
+                c.DescriptionEn,
+                c.GoalAmount.Amount,
+                c.GoalAmount.Currency,
+                c.RaisedAmount,
+                c.EndDate,
+                c.CategoryId,
+                c.BannerFileName,
+                c.Status
+                )).ToList();
 
             var response = new PagedResponse<MyCampaignResponseDto>(data, request.PageNumber, request.PageSize, totalCount);
 
