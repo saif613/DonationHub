@@ -43,5 +43,24 @@ namespace DonationHub.Infrastructure.Implementaion.Repositories
                 .ToListAsync(ct);
 
         public async Task<bool> IsCampaignActive(Guid id, CancellationToken ct = default) => await _dbSet.AnyAsync(c => c.Id == id && c.Status == CampaignStatus.Active);
+
+        public async Task<(IReadOnlyList<Campaign> Items, int TotalCount)> GetMyCampaignsPagedAsync(Guid userId, int page, int pageSize, CancellationToken ct = default)
+        {
+            var query = _dbSet
+                .AsNoTracking()
+                .Where(c => c.CreatedBy == userId);
+
+            var total = await query.CountAsync(ct);
+
+            var items = await query
+                .AsNoTracking()
+                .OrderByDescending(c => c.CreatedAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(ct);
+
+            return (items, total);
+        }
+
     }
 }

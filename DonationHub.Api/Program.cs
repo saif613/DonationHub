@@ -1,8 +1,10 @@
 using DonationHub.Api;
+using DonationHub.Api.Authorization;
 using DonationHub.Api.ExceptionHandlers;
 using DonationHub.Application;
 using DonationHub.Infrastructure;
 using DonationHub.Infrastructure.Persistence.Seeding;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Localization;
 using Scalar.AspNetCore;
 using System.Globalization;
@@ -40,9 +42,21 @@ builder.Services.AddOpenApi("v1", option =>
     option.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
 });
 builder.Services.AddInfrastructureServices(builder.Configuration);
+
+// Authorization
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("CampaignOwnership", policy =>
+    {
+        policy.RequireAuthenticatedUser();
+        policy.AddRequirements(new CampaignOwnershipRequirement());
+    });
+});
+
 builder.Services.AddApplicationServices();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.AddScoped<IAuthorizationHandler, CampaignOwnershipHandler>();
 
 var app = builder.Build();
 

@@ -66,6 +66,11 @@ namespace DonationHub.Infrastructure
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
+            services.AddOptions<SeedDevUsersOptions>()
+                .Bind(configuration.GetSection(SeedDevUsersOptions.SectionName))
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
             // Repositories and Unit of Work
             services.AddScoped<IUserRepository, UserRepository>(); 
             services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
@@ -76,7 +81,8 @@ namespace DonationHub.Infrastructure
             // Services         
             services.AddScoped<IIdentityService, IdentityService>();
             services.AddScoped<IJwtTokenService, JwtTokenService>();
-            services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>(); 
+            services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
+            services.AddScoped<ICampaignOwnershipService, CampaignOwnershipService>();
 
             services.AddScoped<DbSeeder>();
 
@@ -122,11 +128,7 @@ namespace DonationHub.Infrastructure
                         ValidAudience = jwtOptions.Audience,
                         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),
                     };
-                });
-
-            // Authorization
-            services.AddAuthorization();
-            
+                });            
 
             return services;
         }
