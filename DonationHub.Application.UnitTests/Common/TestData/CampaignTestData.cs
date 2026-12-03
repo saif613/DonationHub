@@ -1,6 +1,7 @@
 ﻿using DonationHub.Application.Features.Auth.Commands.Register;
 using DonationHub.Application.Features.Campaigns.Commands.CreateCampaign;
 using DonationHub.Application.Features.Campaigns.Commands.UpdateCampaign;
+using DonationHub.Domain.Common;
 using DonationHub.Domain.Entities;
 using DonationHub.Domain.ValueObjects;
 using Microsoft.Extensions.Time.Testing;
@@ -32,9 +33,16 @@ namespace DonationHub.Application.UnitTests.Common.TestData
             TimeProvider = new FakeTimeProvider(initialTime);
         }
 
+        private static void SetEntityId(BaseEntity entity, Guid id)
+        {
+            typeof(BaseEntity)
+                .GetProperty(nameof(BaseEntity.Id))!
+                .SetValue(entity, id);
+        }
+
         public Campaign CreateCampaign()
         {
-            return Campaign.Create(
+            var campaign = Campaign.Create(
                 "حملة علاج المرضى",
                 "Patients Treatment",
                 "وصف الحملة",
@@ -44,6 +52,10 @@ namespace DonationHub.Application.UnitTests.Common.TestData
                 CategoryId,
                 Now,
                 CreatorId).Value;
+
+            SetEntityId(campaign, Guid.NewGuid());
+
+            return campaign;
         }
         public Category CreateCategory()
         {

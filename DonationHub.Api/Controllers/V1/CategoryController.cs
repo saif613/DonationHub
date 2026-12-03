@@ -107,7 +107,7 @@ namespace DonationHub.Api.Controllers.V1
         [HttpGet("paged")]
         [ProducesResponseType(typeof(PagedResponse<CategoryResponseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ValidationProblemDetails) , StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<PagedResponse<CategoryResponseDto>>> GetPaged([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10,CancellationToken ct = default)
+        public async Task<ActionResult<PagedResponse<CategoryResponseDto>>> GetPaged([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
         {
             var result = await _mediator.Send(new GetPagedCategoriesQuery(pageNumber, pageSize), ct);
 

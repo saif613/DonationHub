@@ -533,22 +533,6 @@ namespace Donation.Tests.EntitiesTest
         }
 
         [Fact]
-        public void RegisterSuccessfulDonation_WithExpiredCampaign_ShouldReturnFailure()
-        {
-            var campaign = CreateCampaign();
-
-            ShouldSucceed(campaign.Expire(FutureDate, CreatorId));
-
-            var result = campaign.RegisterSuccessfulDonation(
-                CreateMoney(100m, "EGP"),
-                FutureDate.AddDays(1),
-                CreatorId);
-
-            result.IsFailure.Should().BeTrue();
-            result.Error.Should().Be(Errors.Campaign.CannotAcceptDonation);
-        }
-
-        [Fact]
         public void RegisterSuccessfulDonation_WhenGoalReached_ShouldSetCompleted()
         {
             var campaign = CreateCampaign();

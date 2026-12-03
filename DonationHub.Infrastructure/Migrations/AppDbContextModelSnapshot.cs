@@ -192,8 +192,8 @@ namespace DonationHub.Infrastructure.Migrations
                     b.Property<string>("ReceiptFileName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("ReceiptNumber")
-                        .HasColumnType("int");
+                    b.Property<string>("ReceiptNumber")
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -211,6 +211,10 @@ namespace DonationHub.Infrastructure.Migrations
                     b.HasIndex("CampaignId");
 
                     b.HasIndex("DonorUserId");
+
+                    b.HasIndex("ReceiptNumber")
+                        .IsUnique()
+                        .HasFilter("[ReceiptNumber] IS NOT NULL");
 
                     b.HasIndex("Status");
 
@@ -694,7 +698,7 @@ namespace DonationHub.Infrastructure.Migrations
 
             modelBuilder.Entity("DonationHub.Domain.Entities.Donation", b =>
                 {
-                    b.HasOne("DonationHub.Domain.Entities.Campaign", null)
+                    b.HasOne("DonationHub.Domain.Entities.Campaign", "Campaign")
                         .WithMany()
                         .HasForeignKey("CampaignId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -732,6 +736,8 @@ namespace DonationHub.Infrastructure.Migrations
 
                     b.Navigation("Amount")
                         .IsRequired();
+
+                    b.Navigation("Campaign");
                 });
 
             modelBuilder.Entity("DonationHub.Domain.Entities.IdempotencyRecord", b =>

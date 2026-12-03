@@ -3,6 +3,7 @@ using DonationHub.Application.Exceptions;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Domain.Common;
+using DonationHub.Domain.Common.Results;
 using DonationHub.Domain.Entities;
 using DonationHub.Infrastructure.Implementaion.Repositories;
 using DonationHub.Infrastructure.Persistence;
@@ -61,22 +62,64 @@ namespace DonationHub.Infrastructure.Implementaion.UnitOfWorK
 
         public async Task<T> ExcuteInTRansactionAsync<T>(Func<Task<T>> action, CancellationToken ct = default)
         {
-            await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+            var strategy = _context.Database.CreateExecutionStrategy();
 
-            var result = await action();
+            return await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+                try
+                {
+                    var result = await action();
 
-            await transaction.CommitAsync(ct);
+                    if (result is Result { IsFailure: true })
+                    {
+                        await transaction.RollbackAsync(CancellationToken.None);
 
-            return result;
+                        ClearChangeTracker();
+
+                        return result;
+                    }
+
+                    await transaction.CommitAsync(ct);
+
+                    return result;
+                }
+                catch
+                {
+                    await transaction.RollbackAsync(ct);
+                    throw;
+                }
+            });
         }
 
         public async Task ExcuteInTRansactionAsync(Func<Task> action, CancellationToken ct = default)
         {
-            await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+            var strategy = _context.Database.CreateExecutionStrategy();
 
-            await action();
+            await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await _context.Database.BeginTransactionAsync(ct);
 
-            await transaction.CommitAsync(ct);
+                try
+                {
+                    await action();
+
+                    await transaction.CommitAsync(ct);
+                }
+                catch
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+
+                    ClearChangeTracker();
+
+                    throw;
+                }
+            });
+        }
+
+        public void ClearChangeTracker()
+        {
+            _context.ChangeTracker.Clear();
         }
     }
 }

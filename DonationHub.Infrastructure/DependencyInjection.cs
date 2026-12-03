@@ -19,8 +19,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Collections.Generic;
 using System.Text;
 
 namespace DonationHub.Infrastructure
@@ -76,6 +74,7 @@ namespace DonationHub.Infrastructure
             services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
             services.AddScoped<ICategoryRepository, CategoryRepository>();
             services.AddScoped<ICampaignRepository, CampaignRepository>();
+            services.AddScoped<IDonationRepository, DonationRepository>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             // Services         
@@ -83,6 +82,7 @@ namespace DonationHub.Infrastructure
             services.AddScoped<IJwtTokenService, JwtTokenService>();
             services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
             services.AddScoped<ICampaignOwnershipService, CampaignOwnershipService>();
+            services.AddScoped<IReceiptNumberGenerator, ReceiptNumberGenerator>();
 
             services.AddScoped<DbSeeder>();
 
