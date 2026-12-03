@@ -1,0 +1,64 @@
+﻿using DonationHub.Api.Extensions;
+using DonationHub.Application.Features.Campaigns.Queries.GetMyCampaigns;
+using DonationHub.Application.Features.Donations.Commands.CreateDonation;
+using DonationHub.Application.Features.Donations.Queries.GetDonationById;
+using DonationHub.Application.Features.Donations.Queries.GetMyDonations;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace DonationHub.Api.Controllers.V1
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    [Authorize]
+    public class DonationController : ControllerBase
+    {
+        private readonly IMediator _mediator;
+
+        public DonationController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
+
+        [HttpPost("/api/v1/campaigns/{campaignId:guid}/donations")]
+        public async Task<ActionResult> CreateDonation([FromRoute] Guid campaignId, [FromBody] CreateDonationCommand command, CancellationToken ct)
+        {
+            var request = command with { CampaignId = campaignId };
+            var result = await _mediator.Send(command, ct);
+
+            if (result.IsFailure)
+                return result.ToProblem(HttpContext);
+
+            return CreatedAtAction(nameof(GetDonationById), new { id = result.Value }, new {id = result.Value});
+        }
+
+        [HttpGet("/api/v1/donations/{id:guid}")]
+        public async Task<ActionResult> GetDonationById([FromRoute] Guid id, CancellationToken ct)
+        {
+            var query = new GetDonationByIdQuery(id);
+
+            var result = await _mediator.Send(query, ct);
+
+            if (result.IsFailure)
+                return result.ToProblem(HttpContext);
+
+            return Ok(result.Value);
+        }
+
+        [HttpGet("/api/v1/donations/mine")]
+        public async Task<ActionResult> GetMyDonations([FromQuery] string? sortBy,
+            [FromQuery] bool descending = true, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
+        {
+            var query = new GetMyDonationsQuery(sortBy, descending, pageNumber, pageSize);
+
+            var result = await _mediator.Send(query, ct);
+
+            if (result.IsFailure)
+                return result.ToProblem(HttpContext);
+
+            return Ok(result.Value);
+        }
+    }
+}

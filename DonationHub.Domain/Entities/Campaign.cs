@@ -114,8 +114,8 @@ public class Campaign : SoftDeletableEntity
         if (amount is null)
             return Errors.Campaign.GoalAmountRequired;
 
-        if (!CanAcceptDonation(utcNow))
-            return Errors.Campaign.CannotAcceptDonation;
+        if (IsDeleted)
+            return Errors.Campaign.NotFound;
 
         if (amount.Currency != GoalAmount.Currency)
             return Errors.Campaign.CurrencyMismatch;

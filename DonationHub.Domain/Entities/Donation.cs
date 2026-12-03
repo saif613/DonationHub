@@ -16,8 +16,9 @@ public class Donation : SoftDeletableEntity
     public DonationStatus Status { get; private set; }
     public DateTime? CompletedAt { get; private set; }
     public string? FailureReason { get; private set; }
-    public int ReceiptNumber { get; private set; }
+    public string? ReceiptNumber { get; private set; }
     public string? ReceiptFileName { get; private set; }
+    public Campaign Campaign { get; private set; } = null!;
 
     private Donation() { }
 
@@ -45,7 +46,7 @@ public class Donation : SoftDeletableEntity
         return Result.Success(donation); 
     }
 
-    public Result MarkSucceeded(DateTime utcNow, int receiptNumber,Guid? userId, string? receiptFileName = null)
+    public Result MarkSucceeded(DateTime utcNow, string? receiptNumber, Guid? userId, string? receiptFileName = null)
     {
         if (Status != DonationStatus.Pending)
             return Errors.Donation.InvalidState;

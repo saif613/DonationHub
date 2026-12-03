@@ -201,7 +201,7 @@ namespace DonationHub.Api.Controllers.V1
         [Authorize(Roles = Roles.CampaignManager)]
         [HttpGet("mine")]
         public async Task<ActionResult> GetMyCampaigns([FromQuery] string? sortBy, 
-            [FromQuery] bool descending = true, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
+            [FromQuery] bool descending = true, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
         {
             var query = new GetMyCampaignsQuery(sortBy, descending, pageNumber, pageSize);
 

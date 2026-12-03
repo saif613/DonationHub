@@ -21,6 +21,8 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.CampignC
             var unitOfWork = new Mock<IUnitOfWork>();
             var campaignRepo = new Mock<ICampaignRepository>();
             var currentUser = new Mock<ICurrentUserService>();
+            var campaignOwnershipService = new Mock<ICampaignOwnershipService>();
+
 
             currentUser.Setup(x => x.UserId)
                 .Returns(data.CreatorId);
@@ -29,7 +31,7 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.CampignC
 
             campaignRepo.Setup(x => x.GetByIdAsync(command.Id, It.IsAny<CancellationToken>())).ReturnsAsync((Campaign?)null);
 
-            var handler = new CampaignCancelledHandler(unitOfWork.Object, data.TimeProvider, currentUser.Object, campaignRepo.Object);
+            var handler = new CampaignCancelledHandler(unitOfWork.Object, data.TimeProvider, currentUser.Object, campaignRepo.Object, campaignOwnershipService.Object);
 
             var result = await handler.Handle(command, CancellationToken.None);
 
@@ -47,6 +49,8 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.CampignC
             var unitOfWork = new Mock<IUnitOfWork>();
             var campaignRepo = new Mock<ICampaignRepository>();
             var currentUser = new Mock<ICurrentUserService>();
+            var campaignOwnershipService = new Mock<ICampaignOwnershipService>();
+
 
             currentUser.Setup(x => x.UserId)
                 .Returns(data.CreatorId);
@@ -56,7 +60,9 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.CampignC
 
             campaignRepo.Setup(x => x.GetByIdAsync(command.Id, It.IsAny<CancellationToken>())).ReturnsAsync(campaign);
 
-            var handler = new CampaignCancelledHandler(unitOfWork.Object, data.TimeProvider, currentUser.Object, campaignRepo.Object);
+            campaignOwnershipService.Setup(x => x.CanManage(campaign)).Returns(true);
+
+            var handler = new CampaignCancelledHandler(unitOfWork.Object, data.TimeProvider, currentUser.Object, campaignRepo.Object, campaignOwnershipService.Object);
 
             var result = await handler.Handle(command, CancellationToken.None);
 
@@ -74,6 +80,8 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.CampignC
             var unitOfWork = new Mock<IUnitOfWork>();
             var campaignRepo = new Mock<ICampaignRepository>();
             var currentUser = new Mock<ICurrentUserService>();
+            var campaignOwnershipService = new Mock<ICampaignOwnershipService>();
+
 
             currentUser.Setup(x => x.UserId)
                 .Returns(data.CreatorId);
@@ -85,7 +93,9 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.CampignC
 
             campaignRepo.Setup(x => x.IsCampaignActive(command.Id, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
-            var handler = new CampaignCancelledHandler(unitOfWork.Object, data.TimeProvider, currentUser.Object, campaignRepo.Object);
+            campaignOwnershipService.Setup(x => x.CanManage(campaign)).Returns(true);
+
+            var handler = new CampaignCancelledHandler(unitOfWork.Object, data.TimeProvider, currentUser.Object, campaignRepo.Object, campaignOwnershipService.Object);
 
             var result = await handler.Handle(command, CancellationToken.None);
 

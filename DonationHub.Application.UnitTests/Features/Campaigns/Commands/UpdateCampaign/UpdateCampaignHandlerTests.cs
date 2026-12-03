@@ -24,6 +24,7 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.UpdateCa
             var campaignRepo = new Mock<ICampaignRepository>();
             var categoryRepo = new Mock<ICategoryRepository>();
             var currentUser = new Mock<ICurrentUserService>();
+            var campaignOwnershipService = new Mock<ICampaignOwnershipService>();
 
             currentUser.Setup(x => x.UserId)
                 .Returns(data.CreatorId);
@@ -33,7 +34,7 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.UpdateCa
             campaignRepo.Setup(x => x.GetByIdAsync(campaign.Id, It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Campaign?)null);
 
-            var handler = new UpdateCampaignHandler(unitOfWork.Object, campaignRepo.Object, data.TimeProvider, currentUser.Object, categoryRepo.Object);
+            var handler = new UpdateCampaignHandler(unitOfWork.Object, campaignRepo.Object, data.TimeProvider, currentUser.Object, categoryRepo.Object, campaignOwnershipService.Object);
             
             var updateCommand = data.CreateUpdateCampaignCommand(campaign.Id);
 
@@ -55,6 +56,8 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.UpdateCa
             var campaignRepo = new Mock<ICampaignRepository>();
             var categoryRepo = new Mock<ICategoryRepository>();
             var currentUser = new Mock<ICurrentUserService>();
+            var campaignOwnershipService = new Mock<ICampaignOwnershipService>();
+
 
             currentUser.Setup(x => x.UserId)
                 .Returns(data.CreatorId);
@@ -69,7 +72,9 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.UpdateCa
             unitOfWork.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new ConcurrencyException());
 
-            var handler = new UpdateCampaignHandler(unitOfWork.Object, campaignRepo.Object, data.TimeProvider, currentUser.Object, categoryRepo.Object);
+            campaignOwnershipService.Setup(x => x.CanManage(campaign)).Returns(true);
+
+            var handler = new UpdateCampaignHandler(unitOfWork.Object, campaignRepo.Object, data.TimeProvider, currentUser.Object, categoryRepo.Object, campaignOwnershipService.Object);
 
             var updateCommand = data.CreateUpdateCampaignCommand(campaign.Id);            
 

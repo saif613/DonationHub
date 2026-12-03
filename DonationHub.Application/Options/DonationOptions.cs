@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 
-namespace DonationHub.Infrastructure.Options
+namespace DonationHub.Application.Options
 {
     public class DonationOptions
     {
@@ -16,6 +16,6 @@ namespace DonationHub.Infrastructure.Options
         public int PendingTimeoutMinutes { get; set; } = 30;
         [Required]
         [RegularExpression(@"^[A-Z]{3}$", ErrorMessage = "Default currency must be a 3-letter ISO currency code.")]      
-        public string DefaultCurrency { get; set; } = "USD";
+        public string DefaultCurrency { get; set; } = "EGP";
     }
 }

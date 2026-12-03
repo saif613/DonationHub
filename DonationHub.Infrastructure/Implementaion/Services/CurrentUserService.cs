@@ -1,4 +1,7 @@
 ﻿using DonationHub.Application.Interfaces.Services;
+using DonationHub.Domain.Constants;
+using DonationHub.Domain.Entities;
+using DonationHub.Domain.Enums;
 using Microsoft.AspNetCore.Http;
 using System;
 using System.Collections.Generic;
@@ -30,5 +33,7 @@ namespace DonationHub.Infrastructure.Implementaion.Services
                 return Guid.TryParse(userId, out var id) ? id: null;
             }
         }
+
+        public bool IsAdmin => _httpContextAccessor.HttpContext?.User.IsInRole(Roles.Admin) ?? false;
     }
 }

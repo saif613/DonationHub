@@ -1,5 +1,7 @@
 ﻿using Asp.Versioning;
 using DonationHub.Api.Extensions;
+using DonationHub.Application.Features.Donations.Commands.MarkDonationSucceeded;
+using DonationHub.Application.Features.Donations.Queries.GetAdminDonations;
 using DonationHub.Application.Features.Users.Commands.CreateStaff;
 using DonationHub.Application.Features.Users.DTOs;
 using DonationHub.Domain.Constants;
@@ -22,7 +24,7 @@ namespace DonationHub.Api.Controllers.V1
         }
         [HttpPost("staff")]
         [ProducesResponseType(typeof(CreateStaffResponseDto), StatusCodes.Status201Created)]
-        public async Task<ActionResult<CreateStaffResponseDto>> CreateStaff([FromBody] CreateStaffCommand command, CancellationToken ct = default)
+        public async Task<ActionResult<CreateStaffResponseDto>> CreateStaff([FromBody] CreateStaffCommand command, CancellationToken ct)
         {
             var result = await _mediator.Send(command, ct);
 
@@ -30,6 +32,28 @@ namespace DonationHub.Api.Controllers.V1
                 return result.ToProblem(HttpContext);
 
             return StatusCode(StatusCodes.Status201Created, result.Value);
+        }
+
+        [HttpGet("donations")]
+        public async Task<ActionResult> GetDonations([FromQuery] GetAdminDonationsQuery query,  CancellationToken ct)
+        {
+            var result = await _mediator.Send(query, ct);
+
+            if (result.IsFailure)
+                return result.ToProblem(HttpContext);
+
+            return Ok(result.Value);
+        }
+
+        [HttpPost("donations/{id:guid}/mark-succeeded")]
+        public async Task<ActionResult> MarkDonationSucceeded(Guid id, CancellationToken ct)
+        {
+            var result = await _mediator.Send(new MarkDonationSucceededCommand(id), ct);
+
+            if (result.IsFailure)
+                return result.ToProblem(HttpContext);
+
+            return NoContent();
         }
     }
 }

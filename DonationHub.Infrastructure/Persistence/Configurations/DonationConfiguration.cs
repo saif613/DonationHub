@@ -17,7 +17,6 @@ public class DonationConfiguration: IEntityTypeConfiguration<Donation>
         builder.Property(d => d.Id)
             .ValueGeneratedOnAdd();
 
-
         builder.HasKey(d => d.Id);
 
         builder.OwnsOne(d => d.Amount, money =>
@@ -36,7 +35,7 @@ public class DonationConfiguration: IEntityTypeConfiguration<Donation>
             .HasConversion<string>()
             .HasMaxLength(30);
 
-        builder.HasOne<Campaign>()
+        builder.HasOne(d => d.Campaign)
             .WithMany()
             .HasForeignKey(d => d.CampaignId)
             .OnDelete(DeleteBehavior.Restrict);
@@ -45,6 +44,9 @@ public class DonationConfiguration: IEntityTypeConfiguration<Donation>
             .WithMany()
             .HasForeignKey(d => d.DonorUserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(d => d.ReceiptNumber)
+            .IsUnique();
 
         builder.HasIndex(d => d.CampaignId);
         builder.HasIndex(d => d.DonorUserId);
