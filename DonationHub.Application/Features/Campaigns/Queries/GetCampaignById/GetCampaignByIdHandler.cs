@@ -23,28 +23,15 @@ namespace DonationHub.Application.Features.Campaigns.Queries.GetCampaignById
         }
         private DateTime GetUtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
         public async Task<Result<CampaignDetailsResponseDto>> Handle(GetCampaignByIdQuery request, CancellationToken ct)
-        {          
+        {
+            var utcNow = GetUtcNow();
 
-            var campaign = await _campaignRepository.GetByIdAsync(request.Id, ct);
+            var campaign = await _campaignRepository.GetDetailsByIdAsync(request.Id, request.Language, utcNow, ct);
 
             if (campaign is null)
                 return Errors.Campaign.NotFound;
 
-            var isArabic = request.Language == "ar";
-
-            var title = isArabic ? campaign.TitleAr : campaign.TitleEn;
-
-            var description = isArabic ? campaign.DescriptionAr : campaign.DescriptionEn;
-
-            var progressPercent = Math.Min(100m, (campaign!.RaisedAmount / campaign.GoalAmount.Amount) * 100m);
-
-            var utcNow = GetUtcNow();
-
-            var daysLeft = Math.Max(0, (campaign.EndDate.Date - utcNow.Date).Days);         
-
-            var response = new CampaignDetailsResponseDto(campaign.Id, title, description, campaign.GoalAmount.Amount, campaign.GoalAmount.Currency, campaign.RaisedAmount,campaign.EndDate, campaign.CategoryId, campaign.Status, campaign.BannerFileName, progressPercent, daysLeft, campaign.RowVersion);
-
-            return Result.Success(response);
+            return Result.Success(campaign);
         }
     }
 }

@@ -55,9 +55,10 @@ namespace DonationHub.Domain.Common.Results
             public static readonly Error CategoryIdRequired = new("Campaign.CategoryIdRequired", "Category id is required", ErrorType.Validation);
             public static readonly Error CreatorIdRequired = new("Campaign.CreatorIdRequired", "Creator id is required", ErrorType.Validation);
             public static readonly Error CurrencyMismatch = new("Campaign.CurrencyMismatch", "Currency does not match campaign currency", ErrorType.Validation);
-            public static readonly Error GoalBelowRaisedAmount = new("Campaign.GoalBelowRaisedAmount", "Goal amount cannot be less than raised amount", ErrorType.Validation);
+            public static readonly Error GoalBelowRaisedAmount = new("Campaign.GoalBelowRaisedAmount", "Goal amount cannot be less than raised amount", ErrorType.UnprocessableEntity);
             public static readonly Error CannotAcceptDonation = new("Campaign.CannotAcceptDonation", "Campaign cannot accept donations", ErrorType.Conflict);
             public static readonly Error EndDateNotReached = new("Campaign.EndDateNotReached", "Campaign end date has not been reached", ErrorType.Conflict);
+            public static readonly Error CannotDeleteActiveCampaign = new("Campaign.CannotDeleteActiveCampaign", "An active campaign cannot be deleted. Cancel or complete the campaign first.", ErrorType.Conflict);
         }
 
         public static class Donation
@@ -73,7 +74,7 @@ namespace DonationHub.Domain.Common.Results
 
         public static class Common
         {
-            public static readonly Error RateLimite = new("Common.RateLimite", "Rate limit exceeded", ErrorType.TooManyRequests);
+            public static readonly Error RateLimited = new("Common.RateLimite", "Rate limit exceeded", ErrorType.TooManyRequests);
         }
 
         public static class File

@@ -198,7 +198,7 @@ namespace DonationHub.Api.Controllers.V1
             return NoContent();
         }
 
-        [Authorize(Roles = Roles.CampaignManager)]
+        [Authorize(Roles = Roles.Admin + "," + Roles.CampaignManager)]
         [HttpGet("mine")]
         public async Task<ActionResult> GetMyCampaigns([FromQuery] string? sortBy, 
             [FromQuery] bool descending = true, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)

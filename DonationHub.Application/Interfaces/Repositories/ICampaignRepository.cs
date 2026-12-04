@@ -1,4 +1,5 @@
-﻿using DonationHub.Domain.Entities;
+﻿using DonationHub.Application.Features.Campaigns.DTOs.Response;
+using DonationHub.Domain.Entities;
 using DonationHub.Domain.Enums;
 using System;
 using System.Collections.Generic;
@@ -11,13 +12,16 @@ namespace DonationHub.Application.Interfaces.Repositories
         public Task<bool> ExistsByTitleArAsync(string titleAr, Guid? excludeId = null, CancellationToken ct = default);
         public Task<bool> ExistsByTitleEnAsync(string titleEn, Guid? excludeId = null, CancellationToken ct = default);
         public void SetOriginalRowVersion(Campaign campaign, byte[] rowVersion);
-        public Task<bool> IsCampaignHasDonation(Guid Id, CancellationToken ct = default);
-        Task<bool> HardDeleteAsync(Guid id, CancellationToken ct = default);
-        Task<IReadOnlyList<Campaign>> GetAllActiveAsync(CancellationToken ct = default);
-        Task<IReadOnlyList<Campaign>> GetAllCompletedAsync(CancellationToken ct = default);
         Task<bool> IsCampaignActive(Guid id, CancellationToken ct = default);
-        Task<(IReadOnlyList<Campaign> Items, int TotalCount)> GetMyCampaignsPagedAsync(Guid userId, string? sortBy, bool descending, int page, int pageSize, CancellationToken ct = default);
-        Task<(IReadOnlyList<Campaign> Items, int TotalCount)> GetCampaignsPagedAsync(
+
+        Task<(IReadOnlyList<MyCampaignResponseDto> Items, int TotalCount)> GetMyCampaignsPagedAsync(
+            Guid userId,
+            string? sortBy,
+            bool descending,
+            int page,
+            int pageSize,
+            CancellationToken ct = default);
+        Task<(IReadOnlyList<CampaignListItemResponseDto> Items, int TotalCount)> GetCampaignsPagedAsync(
             string language,
             string? search,
             Guid? categoryId,
@@ -26,13 +30,18 @@ namespace DonationHub.Application.Interfaces.Repositories
             bool descending,
             int pageNumber,
             int pageSize,
+            DateTime utcNow,
             CancellationToken ct = default);
 
-        Task<(IReadOnlyList<Campaign> Items, int TotalCount)> GetSuccessStoriesPagedAsync(
-            string? sortBy,
-            bool descending,
+        Task<(IReadOnlyList<CampaignListItemResponseDto> Items, int TotalCount)> GetSuccessStoriesPagedAsync(
+            string language,
             int pageNumber,
             int pageSize,
-         CancellationToken ct = default);
+            DateTime utcNow,
+            string? sortBy,
+            bool descending,
+            CancellationToken ct = default);
+
+        Task<CampaignDetailsResponseDto?> GetDetailsByIdAsync(Guid id, string language, DateTime utcNow, CancellationToken ct = default);
     }
 }
