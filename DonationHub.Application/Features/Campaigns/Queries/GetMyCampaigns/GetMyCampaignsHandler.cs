@@ -27,24 +27,20 @@ namespace DonationHub.Application.Features.Campaigns.Queries.GetMyCampaigns
             var pageNumber = Math.Max(1, request.PageNumber);
             var pageSize = Math.Clamp(request.PageSize, 1, 50);
 
-            var (campaigns, totalCount) = await _campaignRepository.GetMyCampaignsPagedAsync(userId.Value, request.SortBy,request.Descending, request.PageNumber, request.PageSize, ct);
+            var (campaigns, totalCount) =
+                await _campaignRepository.GetMyCampaignsPagedAsync(
+                    userId.Value,
+                    request.SortBy,
+                    request.Descending,
+                    pageNumber,
+                    pageSize,
+                    ct);
 
-            var data = campaigns.Select(c => new MyCampaignResponseDto(
-                c.Id,
-                c.TitleAr,
-                c.TitleEn,
-                c.DescriptionAr,
-                c.DescriptionEn,
-                c.GoalAmount.Amount,
-                c.GoalAmount.Currency,
-                c.RaisedAmount,
-                c.EndDate,
-                c.CategoryId,
-                c.BannerFileName,
-                c.Status
-                )).ToList();
-
-            var response = new PagedResponse<MyCampaignResponseDto>(data, request.PageNumber, request.PageSize, totalCount);
+            var response = new PagedResponse<MyCampaignResponseDto>(
+                campaigns.ToList(),
+                pageNumber,
+                pageSize,
+                totalCount);
 
             return Result.Success(response);
         }

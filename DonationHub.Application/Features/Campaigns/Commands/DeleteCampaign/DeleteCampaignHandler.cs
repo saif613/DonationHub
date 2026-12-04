@@ -2,6 +2,7 @@
 using DonationHub.Application.Interfaces.Services;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Domain.Common.Results;
+using DonationHub.Domain.Enums;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -30,18 +31,14 @@ namespace DonationHub.Application.Features.Campaigns.Commands.DeleteCampaign
             if (!_campaignOwnershipService.CanManage(campaign))
                 return Errors.Campaign.NotFound;
 
-            var isCampaignHasDonation = await _campaignRepository.IsCampaignHasDonation(request.Id, ct);
+            if (campaign.Status == CampaignStatus.Active)
+                return Errors.Campaign.CannotDeleteActiveCampaign;
 
-            if (isCampaignHasDonation)
-                _campaignRepository.Delete(campaign);
+            _campaignRepository.Delete(campaign);
 
-           else
-                await _campaignRepository.HardDeleteAsync(request.Id, ct);
+            await _unitOfWork.SaveChangesAsync(ct);
 
-
-           await _unitOfWork.SaveChangesAsync(ct);
-
-           return Result.Success();
+            return Result.Success();
         }
     }
 }
