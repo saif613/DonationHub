@@ -1,4 +1,5 @@
 ﻿using DonationHub.Application.Interfaces.Repositories;
+using DonationHub.Application.Interfaces.Services.Caching;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Domain.Common.Results;
 using MediatR;
@@ -9,11 +10,13 @@ namespace DonationHub.Application.Features.Categories.Commands.DeleteCategory
     {
         private readonly ICategoryRepository _categoryRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICacheInvalidationService _cacheInvalidationService;
 
-        public DeleteCategoryHandler(ICategoryRepository categoryRepository, IUnitOfWork unitOfWork)
+        public DeleteCategoryHandler(ICategoryRepository categoryRepository, IUnitOfWork unitOfWork, ICacheInvalidationService cacheInvalidationService)
         {
             _categoryRepository = categoryRepository;
             _unitOfWork = unitOfWork;
+            _cacheInvalidationService = cacheInvalidationService;
         }
 
         public async Task<Result> Handle(DeleteCategoryCommand request, CancellationToken ct = default)
@@ -31,6 +34,9 @@ namespace DonationHub.Application.Features.Categories.Commands.DeleteCategory
             _categoryRepository.Delete(category);
 
             await _unitOfWork.SaveChangesAsync(ct);
+
+            await _cacheInvalidationService.InvalidateCategoriesAsync(ct);
+            await _cacheInvalidationService.InvalidateCampaignListsAsync(ct);
 
             return Result.Success();
         }

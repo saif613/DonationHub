@@ -1,6 +1,7 @@
 ﻿using DonationHub.Application.Features.Campaigns.Response.DTOs;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
+using DonationHub.Application.Interfaces.Services.Caching;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Domain.Common.Results;
 using MediatR;
@@ -15,14 +16,16 @@ namespace DonationHub.Application.Features.Campaigns.Commands.CreateCampaign
         private readonly TimeProvider _timeProvider;
         private readonly ICurrentUserService _currentUser;
         private readonly ICategoryRepository _categoryRepository;
+        private readonly ICacheInvalidationService _cacheInvalidationService;
 
-        public CreateCampaignHandler(IUnitOfWork unitOfWork, ICampaignRepository campaignRepository, TimeProvider timeProvider, ICurrentUserService currentUser, ICategoryRepository categoryRepository)
+        public CreateCampaignHandler(IUnitOfWork unitOfWork, ICampaignRepository campaignRepository, TimeProvider timeProvider, ICurrentUserService currentUser, ICategoryRepository categoryRepository, ICacheInvalidationService cacheInvalidationService)
         {
             _unitOfWork = unitOfWork;
             _campaignRepository = campaignRepository;
             _timeProvider = timeProvider;
             _currentUser = currentUser;
             _categoryRepository = categoryRepository;
+            _cacheInvalidationService = cacheInvalidationService;
         }
 
         private DateTime GetUtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
@@ -64,6 +67,8 @@ namespace DonationHub.Application.Features.Campaigns.Commands.CreateCampaign
 
             await _campaignRepository.AddAsync(campaign.Value, ct);
             await _unitOfWork.SaveChangesAsync(ct);
+
+            await _cacheInvalidationService.InvalidateCampaignListsAsync(ct);
 
             var response = new CampaignResponseDto(campaign.Value.Id , campaign.Value.TitleAr, campaign.Value.TitleEn, campaign.Value.DescriptionAr, campaign.Value.DescriptionEn, campaign.Value.GoalAmount.Amount, campaign.Value.GoalAmount.Currency, campaign.Value.EndDate, campaign.Value.CategoryId);
 

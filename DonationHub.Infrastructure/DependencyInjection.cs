@@ -1,12 +1,14 @@
 ﻿using DonationHub.Application.Events;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
+using DonationHub.Application.Interfaces.Services.Caching;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Application.Options;
 using DonationHub.Infrastructure.Events;
 using DonationHub.Infrastructure.Identity;
 using DonationHub.Infrastructure.Implementaion.Repositories;
 using DonationHub.Infrastructure.Implementaion.Services;
+using DonationHub.Infrastructure.Implementaion.Services.Caching;
 using DonationHub.Infrastructure.Implementaion.UnitOfWorK;
 using DonationHub.Infrastructure.Options;
 using DonationHub.Infrastructure.Persistence;
@@ -19,6 +21,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using StackExchange.Redis;
 using System.Text;
 
 namespace DonationHub.Infrastructure
@@ -69,6 +72,11 @@ namespace DonationHub.Infrastructure
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
+            services.AddOptions<CacheOptions>()
+                .Bind(configuration.GetSection(CacheOptions.SectionName))
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
             // Repositories and Unit of Work
             services.AddScoped<IUserRepository, UserRepository>(); 
             services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
@@ -86,6 +94,17 @@ namespace DonationHub.Infrastructure
 
             services.AddScoped<DbSeeder>();
 
+            // Caching            
+            var redisConnection = configuration.GetConnectionString("Redis") ?? throw new InvalidOperationException("Redis connection string was not found.");
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = configuration.GetConnectionString("Redis");
+                options.InstanceName = "DonationHub:";
+            });
+
+            services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redisConnection));
+            services.AddSingleton<ICacheService, RedisCacheService>();
+            services.AddScoped<ICacheInvalidationService, CacheInvalidationService>();
 
             // TimeProvider
             services.AddSingleton(TimeProvider.System);

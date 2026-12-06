@@ -1,6 +1,7 @@
 ﻿using DonationHub.Application.Exceptions;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
+using DonationHub.Application.Interfaces.Services.Caching;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Domain.Common.Results;
 using DonationHub.Domain.Enums;
@@ -21,8 +22,9 @@ namespace DonationHub.Application.Features.Donations.Commands.MarkDonationSuccee
         private readonly IReceiptNumberGenerator _receiptNumberGenerator;
         private readonly ICurrentUserService _currentUser;
         private readonly ILogger<MarkDonationSucceededHandler> _logger;
+        private readonly ICacheInvalidationService _cacheInvalidationService;
 
-        public MarkDonationSucceededHandler(IDonationRepository donationRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider, IReceiptNumberGenerator receiptNumberGenerator, ICurrentUserService currentUser, ILogger<MarkDonationSucceededHandler> logger)
+        public MarkDonationSucceededHandler(IDonationRepository donationRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider, IReceiptNumberGenerator receiptNumberGenerator, ICurrentUserService currentUser, ILogger<MarkDonationSucceededHandler> logger, ICacheInvalidationService cacheInvalidationService)
         {
             _donationRepository = donationRepository;
             _unitOfWork = unitOfWork;
@@ -30,6 +32,7 @@ namespace DonationHub.Application.Features.Donations.Commands.MarkDonationSuccee
             _receiptNumberGenerator = receiptNumberGenerator;
             _currentUser = currentUser;
             _logger = logger;
+            _cacheInvalidationService = cacheInvalidationService;
         }
 
         private DateTime GetUtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
@@ -110,6 +113,15 @@ namespace DonationHub.Application.Features.Donations.Commands.MarkDonationSuccee
                 return Result.Success();
 
             }, ct);
+
+            if(result.IsSuccess)
+            {
+                await _cacheInvalidationService.InvalidateCampaignListsAsync(ct);
+
+                await _cacheInvalidationService.InvalidateCampaignDetailsAsync(campaignId, ct);
+
+                await _cacheInvalidationService.InvalidateSuccessStoriesAsync(ct);
+            }
 
             if (result.IsSuccess && isLatePayment)
             {
