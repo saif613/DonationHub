@@ -7,7 +7,7 @@ namespace DonationHub.Application.Features.Category.DTOs.Responses
 {
     public record CategoryResponseDto(
         Guid id,
-        string NameAr,
+        string Name,
         string NameEn,
         string? DescriptionAr,
         string? DescriptionEn

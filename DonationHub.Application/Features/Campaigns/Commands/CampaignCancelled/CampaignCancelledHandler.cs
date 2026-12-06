@@ -1,5 +1,6 @@
 ﻿using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
+using DonationHub.Application.Interfaces.Services.Caching;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Domain.Common.Results;
 using MediatR;
@@ -16,13 +17,16 @@ namespace DonationHub.Application.Features.Campaigns.Commands.CampaignCancelled
         private readonly ICurrentUserService _currentUser;
         private readonly ICampaignRepository _campaignRepository;
         private readonly ICampaignOwnershipService _campaignOwnershipService;
-        public CampaignCancelledHandler(IUnitOfWork unitOfWork, TimeProvider timeProvider, ICurrentUserService currentUser, ICampaignRepository campaignRepository, ICampaignOwnershipService campaignOwnershipService)
+        private readonly ICacheInvalidationService _cacheInvalidationService;
+
+        public CampaignCancelledHandler(IUnitOfWork unitOfWork, TimeProvider timeProvider, ICurrentUserService currentUser, ICampaignRepository campaignRepository, ICampaignOwnershipService campaignOwnershipService, ICacheInvalidationService cacheInvalidationService)
         {
             _unitOfWork = unitOfWork;
             _timeProvider = timeProvider;
             _currentUser = currentUser;
             _campaignRepository = campaignRepository;
             _campaignOwnershipService = campaignOwnershipService;
+            _cacheInvalidationService = cacheInvalidationService;
         }
 
         private DateTime GetUtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
@@ -48,6 +52,12 @@ namespace DonationHub.Application.Features.Campaigns.Commands.CampaignCancelled
                 return result;
 
             await _unitOfWork.SaveChangesAsync(ct);
+
+            await _cacheInvalidationService.InvalidateCampaignListsAsync(ct);
+
+            await _cacheInvalidationService.InvalidateCampaignDetailsAsync(campaignExist.Id, ct);
+
+            await _cacheInvalidationService.InvalidateSuccessStoriesAsync(ct);
 
             return Result.Success();
         }

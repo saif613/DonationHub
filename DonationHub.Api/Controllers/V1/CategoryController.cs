@@ -12,6 +12,7 @@ using DonationHub.Domain.Constants;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
 
 namespace DonationHub.Api.Controllers.V1
 {
@@ -33,7 +34,9 @@ namespace DonationHub.Api.Controllers.V1
         [ProducesResponseType(typeof(IReadOnlyList<CategoryResponseDto>), StatusCodes.Status200OK)]        
         public async Task<ActionResult<IReadOnlyList<CategoryResponseDto>>> GetAll(CancellationToken ct = default)
         {
-            var result = await _mediator.Send(new GetAllCategoriesQuery(), ct);
+            var query = new GetAllCategoriesQuery();
+
+            var result = await _mediator.Send(query, ct);
 
             if (result.IsFailure)
                 return result.ToProblem(HttpContext);

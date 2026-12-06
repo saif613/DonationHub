@@ -2,6 +2,7 @@
 using DonationHub.Application.Features.Campaigns.DTOs.Response;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
+using DonationHub.Application.Interfaces.Services.Caching;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Domain.Common.Results;
 using DonationHub.Domain.Entities;
@@ -23,8 +24,9 @@ namespace DonationHub.Application.Features.Campaigns.Commands.UpdateCampaign
         private readonly ICurrentUserService _currentUser;
         private readonly ICategoryRepository _categoryRepository;
         private readonly ICampaignOwnershipService _campaignOwnershipService;
+        private readonly ICacheInvalidationService _cacheInvalidationService;
 
-        public UpdateCampaignHandler(IUnitOfWork unitOfWork, ICampaignRepository campaignRepository, TimeProvider timeProvider, ICurrentUserService currentUser, ICategoryRepository categoryRepository, ICampaignOwnershipService campaignOwnershipService)
+        public UpdateCampaignHandler(IUnitOfWork unitOfWork, ICampaignRepository campaignRepository, TimeProvider timeProvider, ICurrentUserService currentUser, ICategoryRepository categoryRepository, ICampaignOwnershipService campaignOwnershipService, ICacheInvalidationService cacheInvalidationService)
         {
             _unitOfWork = unitOfWork;
             _campaignRepository = campaignRepository;
@@ -32,6 +34,7 @@ namespace DonationHub.Application.Features.Campaigns.Commands.UpdateCampaign
             _currentUser = currentUser;
             _categoryRepository = categoryRepository;
             _campaignOwnershipService = campaignOwnershipService;
+            _cacheInvalidationService = cacheInvalidationService;
         }
 
         private DateTime GetUtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
@@ -119,6 +122,9 @@ namespace DonationHub.Application.Features.Campaigns.Commands.UpdateCampaign
                 return Errors.Campaign.ConcurrencyConflict;
             }
 
+            await _cacheInvalidationService.InvalidateCampaignListsAsync(ct);
+
+            await _cacheInvalidationService.InvalidateCampaignDetailsAsync(campaignExists.Id, ct);
 
             var response = new UpdateResponseDto(campaignExists.Id, campaignExists.TitleAr, campaignExists.TitleEn, campaignExists.DescriptionAr,
             campaignExists.DescriptionEn,

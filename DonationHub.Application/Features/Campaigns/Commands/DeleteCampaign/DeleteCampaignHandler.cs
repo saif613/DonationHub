@@ -1,5 +1,6 @@
 ﻿using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
+using DonationHub.Application.Interfaces.Services.Caching;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Domain.Common.Results;
 using DonationHub.Domain.Enums;
@@ -15,11 +16,14 @@ namespace DonationHub.Application.Features.Campaigns.Commands.DeleteCampaign
         private readonly ICampaignRepository _campaignRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICampaignOwnershipService _campaignOwnershipService;
-        public DeleteCampaignHandler(ICampaignRepository campaignRepository, IUnitOfWork unitOfWork, ICampaignOwnershipService campaignOwnershipService)
+        private readonly ICacheInvalidationService _cacheInvalidationService;
+
+        public DeleteCampaignHandler(ICampaignRepository campaignRepository, IUnitOfWork unitOfWork, ICampaignOwnershipService campaignOwnershipService, ICacheInvalidationService cacheInvalidationService)
         {
             _campaignRepository = campaignRepository;
             _unitOfWork = unitOfWork;
             _campaignOwnershipService = campaignOwnershipService;
+            _cacheInvalidationService = cacheInvalidationService;
         }
         public async Task<Result> Handle(DeleteCampaignCommand request, CancellationToken ct)
         {
@@ -37,6 +41,12 @@ namespace DonationHub.Application.Features.Campaigns.Commands.DeleteCampaign
             _campaignRepository.Delete(campaign);
 
             await _unitOfWork.SaveChangesAsync(ct);
+
+            await _cacheInvalidationService.InvalidateCampaignListsAsync(ct);
+
+            await _cacheInvalidationService.InvalidateCampaignDetailsAsync(campaign.Id, ct);
+
+            await _cacheInvalidationService.InvalidateSuccessStoriesAsync(ct);
 
             return Result.Success();
         }
