@@ -11,6 +11,7 @@ The project follows Clean Architecture principles to separate business logic, ap
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - SQL Server (2022 or compatible)
 - SQL Server Management Studio (SSMS) – optional
+- Docker Desktop (required for running Redis locally)
 - Visual Studio 2026 or Visual Studio Code
 - EF Core CLI tools
 
@@ -49,7 +50,7 @@ DonationHub/
 
 - **Domain:** Contains core business entities, value objects, enums, domain events, and business rules. It has no dependency on external infrastructure or application frameworks.
 - **Application:** Contains application use cases, CQRS features, DTOs, validators, interfaces, and application-level abstractions.
-- **Infrastructure:** Implements persistence, EF Core, repositories, Unit of Work, Identity, JWT, external services, and other infrastructure concerns.
+- **Infrastructure:** Implements persistence, EF Core, repositories, Unit of Work, Identity, JWT, external services, caching providers, and other infrastructure concerns.
 - **API:** Exposes HTTP endpoints through controllers and handles API configuration, authentication, authorization, OpenAPI/Scalar, and global exception handling.
 - **Domain.UnitTests:** Contains unit tests for domain entities, value objects, and business rules.
 - **Application.UnitTests:** Contains unit tests for application use cases, handlers, and application logic.
@@ -98,6 +99,8 @@ dotnet ef database update --project DonationHub.Infrastructure --startup-project
 
 Secrets are **not** stored in `appsettings.json`. Set them with User Secrets (never commit the real values).
 
+Initialize User Secrets:
+
 ```bash
 dotnet user-secrets init --project DonationHub.Api
 ```
@@ -136,17 +139,180 @@ Notes:
 
 ## 6. Running the Application
 
+Make sure SQL Server is running and migrations have been applied.
+
+Start the application:
+
 ```bash
 dotnet run --project DonationHub.Api
 ```
 
 Or run `DonationHub.Api` from Visual Studio. The `https` launch profile serves on `https://localhost:7151` and opens Scalar.
 
-Make sure SQL Server is running and migrations have been applied.
+---
+
+## 7. Caching Strategy (CMP-09)
+
+The application implements the **Cache-Aside Pattern** through a custom caching abstraction defined in the Application layer.
+
+### 7.1 Caching Abstraction and Implementations
+
+The caching abstraction is defined through `ICacheService`, allowing the Application layer to remain independent of the underlying caching provider.
+
+Two caching implementations are available:
+
+- **MemoryCacheService:** Uses `IMemoryCache` to store cached objects in the application's process memory. This implementation was used during the initial in-memory caching stage.
+- **RedisCacheService:** Uses `IDistributedCache` backed by a local Redis container. This is the currently registered caching implementation.
+
+The application currently uses Redis as its active cache provider. `MemoryCacheService` is retained as an alternative implementation but is not registered in Dependency Injection.
+
+### 7.2 Redis Setup with Docker
+
+Redis runs locally in a Docker container.
+
+Create and run the Redis container:
+
+```bash
+docker run -d --name donationhub-redis -p 6379:6379 redis:7-alpine
+```
+
+If the container already exists, start it with:
+
+```bash
+docker start donationhub-redis
+```
+
+To verify that Redis is running:
+
+```bash
+docker ps
+```
+
+Test the Redis connection:
+
+```bash
+docker exec -it donationhub-redis redis-cli ping
+```
+
+Expected response:
+
+```text
+PONG
+```
+
+### 7.3 Redis Configuration
+
+The application reads the Redis connection string from the `ConnectionStrings:Redis` configuration key.
+
+For local development, configure it using User Secrets:
+
+```bash
+dotnet user-secrets set "ConnectionStrings:Redis" "localhost:6379,abortConnect=false" --project DonationHub.Api
+```
+
+Redis is registered through `AddStackExchangeRedisCache`, and the `IConnectionMultiplexer` is registered as a singleton.
+
+### 7.4 Cache-Aside Pattern
+
+The application follows the Cache-Aside pattern:
+
+1. Check whether the requested data exists in the cache.
+2. If the data exists, return the cached value.
+3. If the data does not exist, retrieve it from the database.
+4. Store the retrieved data in the cache with the configured expiration options.
+5. Return the data to the caller.
+
+This reduces repeated database queries for frequently requested public data.
+
+### 7.5 Cached Public Read Operations
+
+The following public read operations use caching:
+
+- **Categories List:** Stores the categories list under a shared cache key.
+- **Public Campaign Lists:** Caches campaign list pages, including pagination, filtering, sorting, and language.
+- **Campaign Success Stories:** Caches paginated success story results.
+- **Campaign Details:** Caches campaign details through `GET /campaigns/{id}`.
+
+Campaign details support both:
+
+- **Absolute Expiration:** The cache entry expires after a fixed duration from when it was created.
+- **Sliding Expiration:** The expiration is extended when the cached entry is accessed.
+
+Cache durations are configured through `CacheOptions`.
+
+### 7.6 Cache Key Naming
+
+Cache keys include the relevant request parameters to prevent different requests from receiving the same cached response.
+
+Examples:
+
+```text
+categories:list
+
+campaigns:list:en:page:1:size:20:cat:...:status:...:search:...:sort:...
+
+campaigns:details:{id}:en
+
+campaigns:success-stories:en:page:1:size:20:...
+```
+
+Campaign list and success story keys include relevant query parameters such as:
+
+- Language
+- Page number
+- Page size
+- Category
+- Status
+- Search term
+- Sorting field
+- Sorting direction
+
+Categories use a single key (`categories:list`) because the categories response is not language-dependent.
+
+### 7.7 Cache Groups
+
+Related cache entries are organized into logical groups using `CacheGroups`.
+
+Examples include:
+
+- `categories`
+- `campaign-lists`
+- `success-stories`
+- `campaign-details:{campaignId}`
+
+The Redis implementation maintains group membership using:
+
+- **Redis Sets:** Store the cache keys belonging to each group.
+- **Redis Hash:** Maps each cache key to its associated group.
+
+This allows the application to invalidate related cache entries without having to know every individual cache key.
+
+### 7.8 Cache Invalidation Strategy
+
+Cache invalidation is handled through `ICacheInvalidationService`.
+
+Related cache groups are invalidated immediately after successful write operations to prevent stale data from being served.
+
+| Operation | Cache Groups Invalidated |
+|---|---|
+| Campaign created | Campaign Lists |
+| Campaign updated | Campaign Lists, Campaign Details |
+| Campaign deleted | Campaign Lists, Campaign Details, Success Stories |
+| Campaign status changed | Campaign Lists, Campaign Details, Success Stories |
+| Category created, updated, or deleted | Categories, Campaign Lists |
+| Donation succeeded | Campaign Lists, Campaign Details, Success Stories |
+
+For successful donations, invalidation happens only after the transaction succeeds because the campaign's raised amount or completion status may have changed.
+
+### 7.9 User-Specific Data
+
+User-specific responses, such as `GET /donations/mine`, are not stored under shared cache keys.
+
+This prevents cached data belonging to one authenticated user from being returned to another user.
 
 ---
 
-## 7. API Documentation and Testing
+## 8. API Documentation and Testing
 
 In the **Development** environment the API exposes OpenAPI with the Scalar UI:
 
@@ -160,61 +326,4 @@ Swagger UI is not configured in this project; Scalar is used instead.
 ### Testing protected endpoints
 
 1. Open Scalar.
-2. Call `POST /api/v1/auth/login` with the seeded credentials.
-3. Copy the returned access token.
-4. Open the Authorization / Bearer section in Scalar and paste the token by itself, without the `Bearer ` prefix.
-5. Call the protected endpoints (for example, admin-only endpoints require the Admin account).
-
----
-
-## 8. Design Decisions
-
-### 8.1 Separating the Domain User from the Identity User
-
-Authentication data (email, password hash, roles) lives in `ApplicationUser` (Infrastructure/Identity, managed by ASP.NET Core Identity), while business data (full name, preferred language, active status, audit fields) lives in the `User` domain entity. Both share the same `Id`.
-
-This keeps the Domain layer free from any dependency on ASP.NET Core Identity, so the domain model can be tested in isolation and the identity provider can be replaced without touching business logic. The cost is that some operations (e.g. creating a user) must create both records inside one transaction.
-
-### 8.2 Data access: all operations go through repositories + Unit of Work
-
-Both writes and reads go through the repository interfaces (generic and specific, such as `ICategoryRepository`) and the Unit of Work, instead of using `DbContext` directly for reads as suggested by **SRS §3.3, Rule 5**.
-
-The reasons:
-
-- **Services stay free of persistence code.** Application services depend only on repository interfaces, so they never touch `DbContext` or EF Core, and every query lives in one place (the repositories) where it can be reused and changed.
-- **One consistent approach.** The project is small, and using a single data access path for reads and writes is simpler than maintaining two.
-- **Writes** are committed through a single `SaveChangesAsync()` in the Unit of Work, and multi-step operations can run inside one transaction.
-
-Read queries inside the repositories still use `AsNoTracking`, and entities are mapped to response DTOs in the service layer. The trade-off is that reads load full entities instead of projecting only the needed columns with `Select()`; this can be optimized later with dedicated repository methods if needed.
-
-### 8.3 Result Pattern: centralized error handling
-
-The project uses the **Result Pattern** to represent expected application and business failures explicitly instead of relying on exceptions for normal failure scenarios.
-
-The main reasons for this decision are:
-
-- **Centralized error definitions:** Error codes, descriptions, and types are organized in one place, making errors easier to maintain and reuse across the application.
-- **Consistent responses:** Operations return a consistent `Result` or `Result<T>` structure, whether they succeed or fail.
-- **Explicit failure handling:** Callers can inspect `IsSuccess` or `IsFailure` and handle failures without relying on exceptions for expected business scenarios.
-- **Separation of concerns:** Business and application logic can report failures without depending on HTTP status codes or API response formats.
-
-Exceptions are still used for unexpected or exceptional situations, while the Result Pattern handles expected failures such as validation errors and business rule violations.
-
----
-
-## 9. Security Considerations
-
-- JWT Bearer authentication protects secured endpoints.
-- Passwords are managed by ASP.NET Core Identity.
-- Refresh tokens are stored as hashes, not plain text.
-- Role-based authorization (`[Authorize(Roles = ...)]`) restricts administrative endpoints.
-- Secrets (JWT key, seed passwords) live in User Secrets during development.
-
----
-
-## 10. Notes
-
-- Do not commit User Secrets or production credentials.
-- Apply migrations before running the application.
-- Use the Development environment for local testing.
-- Keep the .NET SDK and EF Core tools compatible with `net10.0`.
+2. Call `POST /api
