@@ -228,7 +228,7 @@ This reduces repeated database queries for frequently requested public data.
 
 The following public read operations use caching:
 
-- **Categories List:** Stores the categories list under a shared cache key.
+- **Categories List:** Caches the categories list separately for each language.
 - **Public Campaign Lists:** Caches campaign list pages, including pagination, filtering, sorting, and language.
 - **Campaign Success Stories:** Caches paginated success story results.
 - **Campaign Details:** Caches campaign details through `GET /campaigns/{id}`.
@@ -247,7 +247,7 @@ Cache keys include the relevant request parameters to prevent different requests
 Examples:
 
 ```text
-categories:list
+categories:list:en
 
 campaigns:list:en:page:1:size:20:cat:...:status:...:search:...:sort:...
 
@@ -267,7 +267,7 @@ Campaign list and success story keys include relevant query parameters such as:
 - Sorting field
 - Sorting direction
 
-Categories use a single key (`categories:list`) because the categories response is not language-dependent.
+Category list keys include the selected language (for example, `categories:list:ar` and `categories:list:en`) to prevent Arabic and English responses from sharing the same cache entry.
 
 ### 7.7 Cache Groups
 
@@ -333,7 +333,51 @@ Swagger UI is not configured in this project; Scalar is used instead.
 
 ---
 
-## 9. Design Decisions
+## 9. Localization (Arabic & English)
+
+The API supports Arabic and English localization. Clients select the response language by sending the `Accept-Language` HTTP header.
+
+### Supported Languages
+
+- Arabic (`ar`)
+- English (`en`)
+
+### Selecting the Language
+
+Send the preferred language with each request:
+
+**Arabic:**
+
+```http
+Accept-Language: ar
+```
+
+**English:**
+
+```http
+Accept-Language: en
+```
+
+### Localization Behavior
+
+- FluentValidation error messages are returned in the selected language.
+- Application errors returned through the Result Pattern are localized.
+- Public campaign and category endpoints return content in the selected language.
+- Administrative endpoints return both Arabic and English content where applicable.
+- Language-specific cache keys keep Arabic and English cached responses separate.
+
+### Example
+
+```http
+GET /api/v1/Campaigns
+Accept-Language: ar
+```
+
+The response contains campaign content in Arabic. Sending `Accept-Language: en` returns the English content.
+
+---
+
+## 10. Design Decisions
 
 ### 9.1 Separating the Domain User from the Identity User
 
@@ -385,7 +429,7 @@ This approach handles concurrent updates while preserving Domain Encapsulation a
 
 ---
 
-## 10. Security Considerations
+## 11. Security Considerations
 
 - JWT Bearer authentication protects secured endpoints.
 - Passwords are managed by ASP.NET Core Identity.
@@ -396,7 +440,7 @@ This approach handles concurrent updates while preserving Domain Encapsulation a
 
 ---
 
-## 11. Notes
+## 12. Notes
 
 - Do not commit User Secrets or production credentials.
 - Apply migrations before running the application.
