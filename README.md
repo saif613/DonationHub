@@ -326,4 +326,63 @@ Swagger UI is not configured in this project; Scalar is used instead.
 ### Testing protected endpoints
 
 1. Open Scalar.
-2. Call `POST /api
+2. Call `POST /api/v1/auth/login` with the seeded credentials.
+3. Copy the returned access token.
+4. Open the Authorization / Bearer section in Scalar and paste the token by itself, without the `Bearer ` prefix.
+5. Call the protected endpoints (for example, admin-only endpoints require the Admin account).
+
+---
+
+## 9. Design Decisions
+
+### 9.1 Separating the Domain User from the Identity User
+
+Authentication data (email, password hash, roles) lives in `ApplicationUser` (Infrastructure/Identity, managed by ASP.NET Core Identity), while business data (full name, preferred language, active status, audit fields) lives in the `User` domain entity. Both share the same `Id`.
+
+This keeps the Domain layer free from any dependency on ASP.NET Core Identity, so the domain model can be tested in isolation and the identity provider can be replaced without touching business logic. The cost is that some operations (e.g. creating a user) must create both records inside one transaction.
+
+### 9.2 Data Access: All Operations Go Through Repositories + Unit of Work
+
+Both writes and reads go through the repository interfaces (generic and specific, such as `ICategoryRepository`) and the Unit of Work, instead of using `DbContext` directly for reads as suggested by **SRS §3.3, Rule 5**.
+
+The reasons:
+
+- **Services stay free of persistence code.** Application services depend only on repository interfaces, so they never touch `DbContext` or EF Core, and every query lives in one place (the repositories) where it can be reused and changed.
+- **One consistent approach.** The project is small, and using a single data access path for reads and writes is simpler than maintaining two.
+- **Writes** are committed through a single `SaveChangesAsync()` in the Unit of Work, and multi-step operations can run inside one transaction.
+
+Read queries inside the repositories still use `AsNoTracking`, and entities are mapped to response DTOs in the service layer. The trade-off is that reads load full entities instead of projecting only the needed columns with `Select()`; this can be optimized later with dedicated repository methods if needed.
+
+### 9.3 Result Pattern: Centralized Error Handling
+
+The project uses the **Result Pattern** to represent expected application and business failures explicitly instead of relying on exceptions for normal failure scenarios.
+
+The main reasons for this decision are:
+
+- **Centralized error definitions:** Error codes, descriptions, and types are organized in one place, making errors easier to maintain and reuse across the application.
+- **Consistent responses:** Operations return a consistent `Result` or `Result<T>` structure, whether they succeed or fail.
+- **Explicit failure handling:** Callers can inspect `IsSuccess` or `IsFailure` and handle failures without relying on exceptions for expected business scenarios.
+- **Separation of concerns:** Business and application logic can report failures without depending on HTTP status codes or API response formats.
+
+Exceptions are still used for unexpected or exceptional situations, while the Result Pattern handles expected failures such as validation errors and business rule violations.
+
+---
+
+## 10. Security Considerations
+
+- JWT Bearer authentication protects secured endpoints.
+- Passwords are managed by ASP.NET Core Identity.
+- Refresh tokens are stored as hashes, not plain text.
+- Role-based authorization (`[Authorize(Roles = ...)]`) restricts administrative endpoints.
+- Secrets (JWT key, seed passwords, and connection credentials) live in User Secrets during development.
+- User-specific data is not stored under shared cache keys.
+
+---
+
+## 11. Notes
+
+- Do not commit User Secrets or production credentials.
+- Apply migrations before running the application.
+- Make sure SQL Server and the Redis container are running before starting the application.
+- Use the Development environment for local testing.
+- Keep the .NET SDK and EF Core tools compatible with `net10.0`.
