@@ -12,10 +12,22 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddLocalization(options =>
+{
+    options.ResourcesPath = "Resources";
+});
+
 var supportedCultures = new[]
 {
     new CultureInfo("en"),
     new CultureInfo("ar")
+};
+
+var localizationOptions = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture("en"),
+    SupportedCultures = supportedCultures,
+    SupportedUICultures = supportedCultures
 };
 
 builder.Services.AddControllers().AddJsonOptions(options =>
@@ -60,12 +72,7 @@ builder.Services.AddScoped<IAuthorizationHandler, CampaignOwnershipHandler>();
 
 var app = builder.Build();
 
-var localizationOptions = new RequestLocalizationOptions
-{
-    DefaultRequestCulture = new RequestCulture("en"),
-    SupportedCultures = supportedCultures,
-    SupportedUICultures = supportedCultures
-};
+app.UseRequestLocalization(localizationOptions);
 
 using (var scope = app.Services.CreateScope())
 {
@@ -79,7 +86,6 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
-app.UseRequestLocalization(localizationOptions);
 
 app.UseExceptionHandler();
 

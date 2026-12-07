@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using DonationHub.Application.Common.Localization;
+using FluentValidation;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,19 +8,19 @@ namespace DonationHub.Application.Features.Categories.Commands.CreateCategory
 {
     public class CreateCategoryValidator: AbstractValidator<CreateCategoryCommand>
     {
-        public CreateCategoryValidator()
+        public CreateCategoryValidator(IAppLocalizer localizer)
         {
             RuleFor(x => x.NameAr)
                 .NotEmpty()
-                .WithMessage("Arabic category name is required")
+                .WithMessage(localizer.Get("Category.NameArRequired"))
                 .MaximumLength(100)
-                .WithMessage("Arabic category name cannot exceed 100 characters");
+                .WithMessage(localizer.Get("Category.NameArMaximumLength"));
 
             RuleFor(x => x.NameEn)
                 .NotEmpty()
-                .WithMessage("English category name is required")
+                .WithMessage(localizer.Get("Category.NameEnRequired"))
                 .MaximumLength(100)
-                .WithMessage("English category name cannot exceed 100 characters");
+                .WithMessage(localizer.Get("Category.NameEnMaximumLength"));
         }
     }
 }

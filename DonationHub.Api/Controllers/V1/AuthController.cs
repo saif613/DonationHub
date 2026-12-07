@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using DonationHub.Api.Extensions;
+using DonationHub.Application.Common.Localization;
 using DonationHub.Application.Features.Auth.Commands.ChangePassword;
 using DonationHub.Application.Features.Auth.Commands.Login;
 using DonationHub.Application.Features.Auth.Commands.Logout;
@@ -17,11 +18,11 @@ namespace DonationHub.Api.Controllers.V1
     [ApiVersion("1.0")]
     [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
-    public class AuthController : ControllerBase
+    public class AuthController : BaseApiController
     {
         private readonly IMediator _mediator;
 
-        public AuthController(IMediator mediator)
+        public AuthController(IMediator mediator, IErrorLocalizer errorLocalizer) : base(errorLocalizer)
         {
             _mediator = mediator;
         }
@@ -36,7 +37,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(command, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return NoContent();
         }
@@ -50,7 +51,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(command, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
@@ -66,7 +67,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(command, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
@@ -80,7 +81,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(command, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return NoContent();
         }
@@ -94,7 +95,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(new GetCurrentUserQuery(), ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
@@ -109,7 +110,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(command, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return NoContent();
         }

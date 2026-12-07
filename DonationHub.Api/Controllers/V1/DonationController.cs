@@ -1,4 +1,5 @@
 ﻿using DonationHub.Api.Extensions;
+using DonationHub.Application.Common.Localization;
 using DonationHub.Application.Features.Campaigns.Queries.GetMyCampaigns;
 using DonationHub.Application.Features.Donations.Commands.CreateDonation;
 using DonationHub.Application.Features.Donations.Queries.GetDonationById;
@@ -13,11 +14,11 @@ namespace DonationHub.Api.Controllers.V1
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    public class DonationController : ControllerBase
+    public class DonationController : BaseApiController
     {
         private readonly IMediator _mediator;
 
-        public DonationController(IMediator mediator)
+        public DonationController(IMediator mediator, IErrorLocalizer errorLocalizer) : base(errorLocalizer)
         {
             _mediator = mediator;
         }
@@ -29,7 +30,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(command, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return CreatedAtAction(nameof(GetDonationById), new { id = result.Value }, new {id = result.Value});
         }
@@ -42,7 +43,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(query, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
@@ -56,7 +57,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(query, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }

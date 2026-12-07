@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using DonationHub.Api.Extensions;
+using DonationHub.Application.Common.Localization;
 using DonationHub.Application.Features.Donations.Commands.MarkDonationSucceeded;
 using DonationHub.Application.Features.Donations.Queries.GetAdminDonations;
 using DonationHub.Application.Features.Users.Commands.CreateStaff;
@@ -15,10 +16,10 @@ namespace DonationHub.Api.Controllers.V1
     [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
     [Authorize(Roles = Roles.Admin)]
-    public class AdminController : ControllerBase
+    public class AdminController : BaseApiController
     {
         private readonly IMediator _mediator;
-        public AdminController(IMediator mediator)
+        public AdminController(IMediator mediator, IErrorLocalizer errorLocalizer) : base(errorLocalizer)
         {
             _mediator = mediator;
         }
@@ -29,7 +30,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(command, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return StatusCode(StatusCodes.Status201Created, result.Value);
         }
@@ -40,7 +41,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(query, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
@@ -51,7 +52,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(new MarkDonationSucceededCommand(id), ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return NoContent();
         }

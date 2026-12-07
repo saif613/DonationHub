@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using DonationHub.Application.Common.Localization;
+using FluentValidation;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,42 +8,43 @@ namespace DonationHub.Application.Features.Campaigns.Commands.UpdateCampaign
 {
     public class UpdateCampaignValidator: AbstractValidator<UpdateCampaignCommand>
     {
-        public UpdateCampaignValidator()
+        public UpdateCampaignValidator(IAppLocalizer localizer)
         {
             RuleFor(x => x.TitleAr)
-             .NotEmpty()
-             .WithMessage("Arabic title is required");
+                .NotEmpty()
+                .WithMessage(localizer.Get("Campaign.TitleArRequired"));
 
             RuleFor(x => x.TitleEn)
                 .NotEmpty()
-                .WithMessage("English title is required.");
+                .WithMessage(localizer.Get("Campaign.TitleEnRequired"));
 
             RuleFor(x => x.DescriptionAr)
                 .NotEmpty()
-                .WithMessage("Arabic description is required");
+                .WithMessage(localizer.Get("Campaign.DescriptionArRequired"));
 
             RuleFor(x => x.DescriptionEn)
                 .NotEmpty()
-                .WithMessage("English description is required");
+                .WithMessage(localizer.Get("Campaign.DescriptionEnRequired"));
 
             RuleFor(x => x.CategoryId)
                 .NotEmpty()
-                .WithMessage("Category is required");
+                .WithMessage(localizer.Get("Campaign.CategoryRequired"));
 
             RuleFor(x => x.Amount)
                 .GreaterThan(0)
-                .WithMessage("Amount must be greater than zero");
+                .WithMessage(localizer.Get("Campaign.AmountMustBeGreaterThanZero"));
 
             RuleFor(x => x.Currency)
                 .Cascade(CascadeMode.Stop)
                 .NotEmpty()
+                .WithMessage(localizer.Get("Campaign.CurrencyRequired"))
                 .Must(currency =>
                     currency.Trim().ToUpperInvariant() is "EGP" or "USD")
-                .WithMessage("Currency must be EGP or USD");
+                .WithMessage(localizer.Get("Campaign.InvalidCurrency"));
 
             RuleFor(x => x.RowVersion)
-               .NotEmpty()
-               .WithMessage("RowVersion is required.");
+                .NotEmpty()
+                .WithMessage(localizer.Get("Campaign.RowVersionRequired"));
         }
     }
 }

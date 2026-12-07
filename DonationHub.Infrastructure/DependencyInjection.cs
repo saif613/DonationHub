@@ -1,4 +1,5 @@
-﻿using DonationHub.Application.Events;
+﻿using DonationHub.Application.Common.Localization;
+using DonationHub.Application.Events;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
 using DonationHub.Application.Interfaces.Services.Caching;
@@ -10,6 +11,7 @@ using DonationHub.Infrastructure.Implementaion.Repositories;
 using DonationHub.Infrastructure.Implementaion.Services;
 using DonationHub.Infrastructure.Implementaion.Services.Caching;
 using DonationHub.Infrastructure.Implementaion.UnitOfWorK;
+using DonationHub.Infrastructure.Localization;
 using DonationHub.Infrastructure.Options;
 using DonationHub.Infrastructure.Persistence;
 using DonationHub.Infrastructure.Persistence.Interceptors;
@@ -91,6 +93,8 @@ namespace DonationHub.Infrastructure
             services.AddScoped<IDomainEventDispatcher, DomainEventDispatcher>();
             services.AddScoped<ICampaignOwnershipService, CampaignOwnershipService>();
             services.AddScoped<IReceiptNumberGenerator, ReceiptNumberGenerator>();
+            services.AddScoped<IAppLocalizer, AppLocalizer>();
+            services.AddScoped<IErrorLocalizer, ErrorLocalizer>();
 
             services.AddScoped<DbSeeder>();
 

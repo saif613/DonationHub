@@ -6,7 +6,7 @@ namespace DonationHub.Application.Constants.Caching
 {
     public static class CacheKeys
     {
-        public static string Categories() => $"categories:list";
+        public static string Categories(string language) => $"categories:list:{language}";
         public static string CampaignDetails(Guid campaignId, string language) => $"campaigns:details:{campaignId}:{language}";
         public static string Campaigns(string language, int pageNumber, int pageSize, Guid? categoryId, string? status, string? search, string? sortBy, bool descending)
             => $"campaigns:list:{language}" +
