@@ -1,6 +1,7 @@
 using DonationHub.Api;
 using DonationHub.Api.Authorization;
 using DonationHub.Api.ExceptionHandlers;
+using DonationHub.Api.Options;
 using DonationHub.Application;
 using DonationHub.Infrastructure;
 using DonationHub.Infrastructure.Persistence.Seeding;
@@ -11,6 +12,37 @@ using System.Globalization;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var corsSettings = builder.Configuration
+    .GetSection(CorsOptions.SectionName)
+    .Get<CorsOptions>() ?? new CorsOptions();
+
+builder.Services
+    .AddOptions<CorsOptions>()
+    .BindConfiguration(CorsOptions.SectionName)
+    .Validate(options => options.AllowedOrigins.Length > 0 &&
+    options.AllowedOrigins.All(origin =>
+    Uri.TryCreate(origin, UriKind.Absolute, out var uri) &&
+    (uri.Scheme == Uri.UriSchemeHttp ||
+    uri.Scheme == Uri.UriSchemeHttps)) &&
+    options.AllowedMethods.Length > 0 &&
+    options.AllowedMethods.All(method =>
+    !string.IsNullOrWhiteSpace(method)) &&
+    options.AllowedHeaders.Length > 0 &&
+    options.AllowedHeaders.All(header =>
+    !string.IsNullOrWhiteSpace(header)),"Invalid CORS configuration.")
+    .ValidateOnStart();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(CorsOptions.PolicyName, policy =>
+    {
+        policy
+        .WithOrigins(corsSettings.AllowedOrigins)
+        .WithMethods(corsSettings.AllowedMethods)
+        .WithHeaders(corsSettings.AllowedHeaders);
+    });
+});
 
 builder.Services.AddLocalization(options =>
 {
@@ -90,6 +122,8 @@ if (app.Environment.IsDevelopment())
 app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
+
+app.UseCors(CorsOptions.PolicyName);
 
 app.UseAuthentication();
 app.UseAuthorization();
