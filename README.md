@@ -366,6 +366,23 @@ The main reasons for this decision are:
 
 Exceptions are still used for unexpected or exceptional situations, while the Result Pattern handles expected failures such as validation errors and business rule violations.
 
+### 9.4 Concurrency Handling: Optimistic Concurrency with RowVersion and Retry
+
+The application uses **Optimistic Concurrency Control** to prevent lost updates when multiple donations are processed concurrently against the same campaign.
+
+The approach is based on the following:
+
+- **RowVersion:** Campaign entities use a `RowVersion` property configured as an EF Core concurrency token. EF Core uses this value to detect whether the campaign has been modified by another transaction before saving changes.
+- **Concurrency Exception Handling:** When a concurrency conflict occurs, EF Core throws `DbUpdateConcurrencyException`, which is translated into the application's `ConcurrencyException`.
+- **Retry Mechanism:** The `MarkDonationSucceededHandler` retries the operation up to **3 attempts** when a `ConcurrencyException` occurs.
+- **Change Tracker Reset:** Before each retry, the Unit of Work clears the EF Core Change Tracker using `ChangeTracker.Clear()`. This allows the next attempt to load fresh entity values from the database.
+- **Transactional Updates:** Marking a donation as succeeded and updating the campaign's `RaisedAmount` are performed within the same database transaction to maintain data consistency.
+- **Domain Logic Preservation:** Campaign updates go through the domain method `RegisterSuccessfulDonation` instead of performing direct database updates using `ExecuteUpdateAsync`. This ensures that domain invariants and business rules encapsulated within the Domain Entity are executed and preserved.
+
+If all retry attempts fail, the handler returns a `Campaign.ConcurrencyConflict` error.
+
+This approach handles concurrent updates while preserving Domain Encapsulation and ensuring that business rules remain enforced through the Domain Layer.
+
 ---
 
 ## 10. Security Considerations
