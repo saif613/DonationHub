@@ -1,5 +1,6 @@
 ﻿using Asp.Versioning;
 using DonationHub.Api.Extensions;
+using DonationHub.Application.Common.Localization;
 using DonationHub.Application.Features.Campaigns.Commands.CampaignCancelled;
 using DonationHub.Application.Features.Campaigns.Commands.CreateCampaign;
 using DonationHub.Application.Features.Campaigns.Commands.DeleteCampaign;
@@ -30,13 +31,13 @@ namespace DonationHub.Api.Controllers.V1
     [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
     [Authorize]
-    public class CampaignsController : ControllerBase
+    public class CampaignsController : BaseApiController
     {
         private readonly IMediator _mediator;
         private readonly IAuthorizationService _authorizationService;
         private readonly ICampaignRepository _campaignRepository;
 
-        public CampaignsController(IMediator mediator, IAuthorizationService authorizationService, ICampaignRepository campaignRepository)
+        public CampaignsController(IMediator mediator, IAuthorizationService authorizationService, ICampaignRepository campaignRepository, IErrorLocalizer errorLocalizer) : base(errorLocalizer)
         {
             _mediator = mediator;
             _authorizationService = authorizationService;
@@ -55,7 +56,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(command, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return CreatedAtAction(nameof(GetById), new { id = result.Value.Id }, result.Value);
         }
@@ -71,7 +72,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(new GetCampaignByIdQuery(id, language), ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
@@ -96,7 +97,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(command with { Id = id }, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
@@ -120,7 +121,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(new DeleteCampaignCommand(id), ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return NoContent();
         }
@@ -152,7 +153,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(query, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
@@ -174,7 +175,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(query, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
@@ -193,7 +194,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(new CampaignCancelledCommand(id), ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return NoContent();
         }
@@ -208,7 +209,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(query, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }

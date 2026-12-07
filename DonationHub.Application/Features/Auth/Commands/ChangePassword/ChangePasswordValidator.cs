@@ -1,25 +1,26 @@
-﻿using FluentValidation;
+﻿using DonationHub.Application.Common.Localization;
+using FluentValidation;
 
 namespace DonationHub.Application.Features.Auth.Commands.ChangePassword;
 
 public sealed class ChangePasswordValidator: AbstractValidator<ChangePasswordCommand>
 {
-    public ChangePasswordValidator()
+    public ChangePasswordValidator(IAppLocalizer localizer)
     {
         RuleFor(x => x.CurrentPassword)
             .NotEmpty()
-            .WithMessage("Current password is required");
+            .WithMessage(localizer.Get("Auth.CurrentPasswordRequired"));
 
         RuleFor(x => x.NewPassword)
             .NotEmpty()
-            .WithMessage("new password is required")
+            .WithMessage(localizer.Get("Auth.NewPasswordRequired"))
             .MinimumLength(8)
-            .WithMessage("New password must be at least 8 characters");
+            .WithMessage(localizer.Get("Auth.PasswordMinimumLength"));
 
         RuleFor(x => x.ConfirmNewPassword)
             .NotEmpty()
-            .WithMessage("Password confirmation is required")
+            .WithMessage(localizer.Get("Auth.PasswordConfirmationRequired"))
             .Equal(x => x.NewPassword)
-            .WithMessage("New password and confirmation do not match");
+            .WithMessage(localizer.Get("Auth.PasswordConfirmationMismatch"));
     }
 }

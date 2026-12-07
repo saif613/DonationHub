@@ -1,4 +1,5 @@
-﻿using DonationHub.Domain.Common.Results;
+﻿using DonationHub.Application.Common.Localization;
+using DonationHub.Domain.Common.Results;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ActionConstraints;
 using System.Diagnostics;
@@ -7,7 +8,7 @@ namespace DonationHub.Api.Extensions
 {
     public static class ResultExtensions
     {
-        public static ObjectResult ToProblem(this Result result, HttpContext httpContext)
+        public static ObjectResult ToProblem(this Result result, HttpContext httpContext, IErrorLocalizer errorLocalizer)
         {
             if (result.IsSuccess)
                 throw new InvalidOperationException("Cannot convert a successful result to ProblemDetails");
@@ -18,7 +19,7 @@ namespace DonationHub.Api.Extensions
             ProblemDetails problem = result.ValidationErrors.Count > 0 ? new ValidationProblemDetails(new Dictionary<string, string[]>(result.ValidationErrors)) : new ProblemDetails();
 
             problem.Type = $"https://httpstatuses.io/{statusCode}";
-            problem.Title = error.Message;
+            problem.Title = errorLocalizer.Localize(error);
             problem.Status = statusCode;
             problem.Instance = httpContext.Request.Path;
             problem.Extensions["code"] = error.Code;

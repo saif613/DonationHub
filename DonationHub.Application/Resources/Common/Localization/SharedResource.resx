@@ -1,0 +1,128 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<root>
+	<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+	<resheader name="version"><value>2.0</value></resheader>
+	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+	<data name="Validation.Required" xml:space="preserve"><value>This field is required.</value></data>
+	<data name="Validation.Failed" xml:space="preserve"><value>Validation failed.</value></data>
+
+	<data name="Auth.InvalidCredentials" xml:space="preserve"><value>Invalid email or password.</value></data>
+	<data name="Auth.Unauthorized" xml:space="preserve"><value>You are not authorized to perform this action.</value></data>
+	<data name="Auth.UserNotFound" xml:space="preserve"><value>User was not found.</value></data>
+	<data name="Auth.RoleNotFound" xml:space="preserve"><value>Role was not found.</value></data>
+	<data name="Auth.EmailAlreadyExists" xml:space="preserve"><value>Email address already exists.</value></data>
+	<data name="Auth.RefreshTokenInvalid" xml:space="preserve"><value>Refresh token is invalid.</value></data>
+	<data name="Auth.AccountDeactivated" xml:space="preserve"><value>Account is deactivated.</value></data>
+	<data name="Auth.FailedToAssignRole" xml:space="preserve"><value>Failed to assign the requested role.</value></data>
+	<data name="Auth.PasswordChangeFailed" xml:space="preserve"><value>Failed to change password.</value></data>
+	<data name="Auth.EmailUpdateFailed" xml:space="preserve"><value>Failed to update email address.</value></data>
+	<data name="Auth.UserNameUpdateFailed" xml:space="preserve"><value>Failed to update username.</value></data>
+
+	<data name="Category.ArNameAlreadyExists" xml:space="preserve"><value>Arabic category name already exists.</value></data>
+	<data name="Category.EnNameAlreadyExists" xml:space="preserve"><value>English category name already exists.</value></data>
+	<data name="Category.NotFound" xml:space="preserve"><value>Category was not found.</value></data>
+	<data name="Category.HasCampaigns" xml:space="preserve"><value>Cannot delete a category that has campaigns.</value></data>
+	<data name="Category.NameArRequired" xml:space="preserve"><value>Arabic category name is required.</value></data>
+	<data name="Category.NameEnRequired" xml:space="preserve"><value>English category name is required.</value></data>
+	<data name="Category.NameArTooLong" xml:space="preserve"><value>Arabic category name cannot exceed 100 characters.</value></data>
+	<data name="Category.NameEnTooLong" xml:space="preserve"><value>English category name cannot exceed 100 characters.</value></data>
+
+	<data name="Campaign.NotFound" xml:space="preserve"><value>Campaign was not found.</value></data>
+	<data name="Campaign.NotActive" xml:space="preserve"><value>Campaign is completed or has expired.</value></data>
+	<data name="Campaign.EndDateInPast" xml:space="preserve"><value>End date must be in the future.</value></data>
+	<data name="Campaign.ConcurrencyConflict" xml:space="preserve"><value>Campaign was modified by another operation. Please try again.</value></data>
+	<data name="Campaign.ArTitleAlreadyExists" xml:space="preserve"><value>Arabic campaign title already exists.</value></data>
+	<data name="Campaign.EnTitleAlreadyExists" xml:space="preserve"><value>English campaign title already exists.</value></data>
+	<data name="Campaign.TitleArRequired" xml:space="preserve"><value>Arabic campaign title is required.</value></data>
+	<data name="Campaign.TitleEnRequired" xml:space="preserve"><value>English campaign title is required.</value></data>
+	<data name="Campaign.DescriptionArRequired" xml:space="preserve"><value>Arabic campaign description is required.</value></data>
+	<data name="Campaign.DescriptionEnRequired" xml:space="preserve"><value>English campaign description is required.</value></data>
+	<data name="Campaign.GoalAmountRequired" xml:space="preserve"><value>Campaign goal amount is required.</value></data>
+	<data name="Campaign.CategoryIdRequired" xml:space="preserve"><value>Category ID is required.</value></data>
+	<data name="Campaign.CreatorIdRequired" xml:space="preserve"><value>Campaign creator ID is required.</value></data>
+	<data name="Campaign.CurrencyMismatch" xml:space="preserve"><value>Currency does not match the campaign currency.</value></data>
+	<data name="Campaign.GoalBelowRaisedAmount" xml:space="preserve"><value>Campaign goal cannot be less than the amount already raised.</value></data>
+	<data name="Campaign.CannotAcceptDonation" xml:space="preserve"><value>Campaign cannot accept donations.</value></data>
+	<data name="Campaign.EndDateNotReached" xml:space="preserve"><value>Campaign end date has not been reached yet.</value></data>
+	<data name="Campaign.CannotDeleteActiveCampaign" xml:space="preserve"><value>Cannot delete an active campaign. Cancel or complete it first.</value></data>
+
+	<data name="Donation.NotFound" xml:space="preserve"><value>Donation does not exist or does not belong to this user.</value></data>
+	<data name="Donation.AmountOutOfRange" xml:space="preserve"><value>Donation amount is outside the allowed range.</value></data>
+	<data name="Donation.InvalidState" xml:space="preserve"><value>Donation is already in a final state and cannot be changed.</value></data>
+	<data name="Donation.CampaignIdRequired" xml:space="preserve"><value>Campaign ID is required.</value></data>
+	<data name="Donation.DonorUserIdRequired" xml:space="preserve"><value>Donor user ID is required.</value></data>
+	<data name="Donation.AmountRequired" xml:space="preserve"><value>Donation amount is required.</value></data>
+	<data name="Donation.FailureReasonRequired" xml:space="preserve"><value>Donation failure reason is required.</value></data>
+
+	<data name="Common.RateLimite" xml:space="preserve"><value>Rate limit exceeded. Too many requests.</value></data>
+	<data name="File.InvalidType" xml:space="preserve"><value>File type is not allowed.</value></data>
+	<data name="File.TooLarge" xml:space="preserve"><value>File size exceeds the maximum allowed size.</value></data>
+	<data name="Payment.InvalidSignature" xml:space="preserve"><value>Stripe webhook signature is invalid.</value></data>
+
+	<data name="PaymentAttempt.AmountRequired" xml:space="preserve"><value>Payment amount is required.</value></data>
+	<data name="PaymentAttempt.FailureCodeRequired" xml:space="preserve"><value>Payment failure code is required.</value></data>
+	<data name="PaymentAttempt.PaymentIntentIdRequired" xml:space="preserve"><value>Payment intent ID is required.</value></data>
+	<data name="PaymentAttempt.CheckoutSessionIdRequired" xml:space="preserve"><value>Stripe checkout session ID is required.</value></data>
+	<data name="PaymentAttempt.InvalidState" xml:space="preserve"><value>Payment attempt is not in the created state.</value></data>
+	<data name="PaymentAttempt.CheckoutSessionAlreadySet" xml:space="preserve"><value>Checkout session ID has already been set.</value></data>
+
+	<data name="Idempotency.KeyReusedWithDifferentRequest" xml:space="preserve"><value>The same idempotency key was used with a different request.</value></data>
+	<data name="Idempotency.UserIdRequired" xml:space="preserve"><value>User ID is required.</value></data>
+	<data name="Idempotency.RequestHashRequired" xml:space="preserve"><value>Request hash is required.</value></data>
+	<data name="Idempotency.InvalidExpiration" xml:space="preserve"><value>Expiration date must be after creation date.</value></data>
+	<data name="Idempotency.ResponseBodyRequired" xml:space="preserve"><value>Response body is required.</value></data>
+
+	<data name="User.NotFound" xml:space="preserve"><value>User was not found.</value></data>
+	<data name="User.IdRequired" xml:space="preserve"><value>User ID is required.</value></data>
+	<data name="User.FullNameRequired" xml:space="preserve"><value>Full name is required.</value></data>
+	<data name="User.InvalidLanguage" xml:space="preserve"><value>Preferred language must be Arabic or English.</value></data>
+	<data name="User.AlreadyDeactivated" xml:space="preserve"><value>User is already deactivated.</value></data>
+	<data name="User.AlreadyActivated" xml:space="preserve"><value>User is already activated.</value></data>
+
+	<data name="ProcessedStripeEvent.EventIdIsRequired" xml:space="preserve"><value>Event ID is required.</value></data>
+	<data name="ProcessedStripeEvent.EventTypeIsRequired" xml:space="preserve"><value>Event type is required.</value></data>
+
+	<data name="RefreshToken.UserIdRequired" xml:space="preserve"><value>User ID is required.</value></data>
+	<data name="RefreshToken.TokenHashRequired" xml:space="preserve"><value>Token hash is required.</value></data>
+	<data name="RefreshToken.InvalidExpiration" xml:space="preserve"><value>Expiration date must be after creation date.</value></data>
+	<data name="RefreshToken.AlreadyRevoked" xml:space="preserve"><value>Token has already been revoked.</value></data>
+	<data name="RefreshToken.Expired" xml:space="preserve"><value>Token has expired.</value></data>
+	<data name="RefreshToken.InvalidReplacementTokenId" xml:space="preserve"><value>Replacement token ID is invalid.</value></data>
+	<data name="RefreshToken.NotActive" xml:space="preserve"><value>Token is not active.</value></data>
+
+	<data name="Money.InvalidAmount" xml:space="preserve"><value>Amount must be greater than zero.</value></data>
+	<data name="Money.CurrencyRequired" xml:space="preserve"><value>Currency is required.</value></data>
+	<data name="Money.InvalidCurrency" xml:space="preserve"><value>Currency must be a three-letter code.</value></data>
+
+	<data name="Auth.CurrentPasswordRequired" xml:space="preserve"><value>Current password is required.</value></data>
+	<data name="Auth.NewPasswordRequired" xml:space="preserve"><value>New password is required.</value></data>
+	<data name="Auth.PasswordMinimumLength" xml:space="preserve"><value>Password must be at least 8 characters.</value></data>
+	<data name="Auth.PasswordConfirmationRequired" xml:space="preserve"><value>Password confirmation is required.</value></data>
+	<data name="Auth.PasswordConfirmationMismatch" xml:space="preserve"><value>New password and confirmation do not match.</value></data>
+	<data name="Auth.EmailRequired" xml:space="preserve"><value>Email is required.</value></data>
+	<data name="Auth.InvalidEmailFormat" xml:space="preserve"><value>Invalid email format.</value></data>
+	<data name="Auth.PasswordRequired" xml:space="preserve"><value>Password is required.</value></data>
+	<data name="Auth.RefreshTokenRequired" xml:space="preserve"><value>Refresh token is required.</value></data>
+	<data name="Auth.FullNameRequired" xml:space="preserve"><value>Full name is required.</value></data>
+	<data name="Auth.FullNameMaximumLength" xml:space="preserve"><value>Full name must not exceed 150 characters.</value></data>
+	<data name="Auth.FullNameMinimumLength" xml:space="preserve"><value>Full name must be at least 2 characters.</value></data>
+	<data name="Auth.PasswordUppercaseRequired" xml:space="preserve"><value>Password must contain at least one uppercase letter.</value></data>
+	<data name="Auth.PasswordLowercaseRequired" xml:space="preserve"><value>Password must contain at least one lowercase letter.</value></data>
+	<data name="Auth.PasswordDigitRequired" xml:space="preserve"><value>Password must contain at least one digit.</value></data>
+
+	<data name="User.RoleRequired" xml:space="preserve"><value>Role is required.</value></data>
+	<data name="User.LanguageRequired" xml:space="preserve"><value>Language is required.</value></data>
+
+	<data name="Common.IdRequired" xml:space="preserve"><value>Id is required.</value></data>
+	<data name="Common.PageNumberMustBePositive" xml:space="preserve"><value>Page number must be greater than 0.</value></data>
+	<data name="Common.PageSizeRange" xml:space="preserve"><value>Page size must be between 1 and 100.</value></data>
+
+	<data name="Campaign.AmountMustBeGreaterThanZero" xml:space="preserve"><value>Amount must be greater than zero.</value></data>
+	<data name="Campaign.CurrencyRequired" xml:space="preserve"><value>Currency is required.</value></data>
+	<data name="Campaign.InvalidCurrency" xml:space="preserve"><value>Currency must be EGP or USD.</value></data>
+	<data name="Campaign.RowVersionRequired" xml:space="preserve"><value>RowVersion is required.</value></data>
+
+	<data name="Donation.AmountRange" xml:space="preserve"><value>Amount must be between {0} and {1}.</value></data>
+</root>

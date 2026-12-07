@@ -1,4 +1,5 @@
-﻿using DonationHub.Application.Features.Category.DTOs.Responses;
+﻿using DonationHub.Application.Features.Categories.Mappings;
+using DonationHub.Application.Features.Category.DTOs.Responses;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
 using DonationHub.Application.Interfaces.Services.Caching;
@@ -48,7 +49,7 @@ namespace DonationHub.Application.Features.Categories.Commands.UpdateCategory
             await _cacheInvalidationService.InvalidateCategoriesAsync(ct);
             await _cacheInvalidationService.InvalidateCampaignListsAsync(ct);
 
-            var response = new CategoryResponseDto(category.Id, category.NameAr, category.NameEn, category.DescriptionAr, category.DescriptionEn);
+            var response = CategoryResponseMapper.ToAdminResponse(category);
 
             return Result.Success(response);
         }

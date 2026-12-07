@@ -1,0 +1,136 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype">
+		<value>text/microsoft-resx</value>
+	</resheader>
+	<resheader name="version">
+		<value>2.0</value>
+	</resheader>
+	<resheader name="reader">
+		<value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+	<resheader name="writer">
+		<value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+	</resheader>
+
+	<data name="Validation.Required" xml:space="preserve"><value>هذا الحقل مطلوب.</value></data>
+	<data name="Validation.Failed" xml:space="preserve"><value>فشل التحقق من صحة البيانات المدخلة.</value></data>
+
+	<data name="Auth.InvalidCredentials" xml:space="preserve"><value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value></data>
+	<data name="Auth.Unauthorized" xml:space="preserve"><value>المستخدم غير مصرح له بتنفيذ هذا الإجراء.</value></data>
+	<data name="Auth.UserNotFound" xml:space="preserve"><value>المستخدم غير موجود.</value></data>
+	<data name="Auth.RoleNotFound" xml:space="preserve"><value>الدور المطلوب غير موجود.</value></data>
+	<data name="Auth.EmailAlreadyExists" xml:space="preserve"><value>البريد الإلكتروني مستخدم بالفعل.</value></data>
+	<data name="Auth.RefreshTokenInvalid" xml:space="preserve"><value>رمز التحديث غير صالح.</value></data>
+	<data name="Auth.AccountDeactivated" xml:space="preserve"><value>الحساب غير نشط.</value></data>
+	<data name="Auth.FailedToAssignRole" xml:space="preserve"><value>فشل تعيين الدور المطلوب للمستخدم.</value></data>
+	<data name="Auth.PasswordChangeFailed" xml:space="preserve"><value>فشل تغيير كلمة المرور.</value></data>
+	<data name="Auth.EmailUpdateFailed" xml:space="preserve"><value>فشل تحديث البريد الإلكتروني.</value></data>
+	<data name="Auth.UserNameUpdateFailed" xml:space="preserve"><value>فشل تحديث اسم المستخدم.</value></data>
+
+	<data name="Category.ArNameAlreadyExists" xml:space="preserve"><value>اسم التصنيف العربي مستخدم بالفعل.</value></data>
+	<data name="Category.EnNameAlreadyExists" xml:space="preserve"><value>اسم التصنيف الإنجليزي مستخدم بالفعل.</value></data>
+	<data name="Category.NotFound" xml:space="preserve"><value>التصنيف غير موجود.</value></data>
+	<data name="Category.HasCampaigns" xml:space="preserve"><value>لا يمكن حذف تصنيف مرتبط بحملات.</value></data>
+	<data name="Category.NameArRequired" xml:space="preserve"><value>اسم التصنيف باللغة العربية مطلوب.</value></data>
+	<data name="Category.NameEnRequired" xml:space="preserve"><value>اسم التصنيف باللغة الإنجليزية مطلوب.</value></data>
+	<data name="Category.NameArTooLong" xml:space="preserve"><value>يجب ألا يتجاوز اسم التصنيف العربي 100 حرف.</value></data>
+	<data name="Category.NameEnTooLong" xml:space="preserve"><value>يجب ألا يتجاوز اسم التصنيف الإنجليزي 100 حرف.</value></data>
+
+	<data name="Campaign.NotFound" xml:space="preserve"><value>الحملة غير موجودة.</value></data>
+	<data name="Campaign.NotActive" xml:space="preserve"><value>الحملة مكتملة أو انتهت صلاحيتها.</value></data>
+	<data name="Campaign.EndDateInPast" xml:space="preserve"><value>يجب أن يكون تاريخ الانتهاء في المستقبل.</value></data>
+	<data name="Campaign.ConcurrencyConflict" xml:space="preserve"><value>حدث تعارض بسبب تعديل الحملة بالتزامن مع عملية أخرى. حاول مرة أخرى.</value></data>
+	<data name="Campaign.ArTitleAlreadyExists" xml:space="preserve"><value>عنوان الحملة العربي مستخدم بالفعل.</value></data>
+	<data name="Campaign.EnTitleAlreadyExists" xml:space="preserve"><value>عنوان الحملة الإنجليزي مستخدم بالفعل.</value></data>
+	<data name="Campaign.TitleArRequired" xml:space="preserve"><value>عنوان الحملة باللغة العربية مطلوب.</value></data>
+	<data name="Campaign.TitleEnRequired" xml:space="preserve"><value>عنوان الحملة باللغة الإنجليزية مطلوب.</value></data>
+	<data name="Campaign.DescriptionArRequired" xml:space="preserve"><value>وصف الحملة باللغة العربية مطلوب.</value></data>
+	<data name="Campaign.DescriptionEnRequired" xml:space="preserve"><value>وصف الحملة باللغة الإنجليزية مطلوب.</value></data>
+	<data name="Campaign.GoalAmountRequired" xml:space="preserve"><value>المبلغ المستهدف للحملة مطلوب.</value></data>
+	<data name="Campaign.CategoryIdRequired" xml:space="preserve"><value>معرف التصنيف مطلوب.</value></data>
+	<data name="Campaign.CreatorIdRequired" xml:space="preserve"><value>معرف منشئ الحملة مطلوب.</value></data>
+	<data name="Campaign.CurrencyMismatch" xml:space="preserve"><value>العملة لا تتطابق مع عملة الحملة.</value></data>
+	<data name="Campaign.GoalBelowRaisedAmount" xml:space="preserve"><value>لا يمكن أن يكون المبلغ المستهدف أقل من المبلغ الذي تم جمعه بالفعل.</value></data>
+	<data name="Campaign.CannotAcceptDonation" xml:space="preserve"><value>الحملة لا يمكنها استقبال التبرعات.</value></data>
+	<data name="Campaign.EndDateNotReached" xml:space="preserve"><value>لم يحن موعد انتهاء الحملة بعد.</value></data>
+	<data name="Campaign.CannotDeleteActiveCampaign" xml:space="preserve"><value>لا يمكن حذف حملة نشطة. يجب إلغاؤها أو إكمالها أولًا.</value></data>
+
+	<data name="Donation.NotFound" xml:space="preserve"><value>التبرع غير موجود أو لا يخص هذا المستخدم.</value></data>
+	<data name="Donation.AmountOutOfRange" xml:space="preserve"><value>مبلغ التبرع خارج النطاق المسموح به.</value></data>
+	<data name="Donation.InvalidState" xml:space="preserve"><value>التبرع في حالة نهائية بالفعل ولا يمكن تغييره.</value></data>
+	<data name="Donation.CampaignIdRequired" xml:space="preserve"><value>معرف الحملة مطلوب.</value></data>
+	<data name="Donation.DonorUserIdRequired" xml:space="preserve"><value>معرف المستخدم المتبرع مطلوب.</value></data>
+	<data name="Donation.AmountRequired" xml:space="preserve"><value>مبلغ التبرع مطلوب.</value></data>
+	<data name="Donation.FailureReasonRequired" xml:space="preserve"><value>سبب فشل التبرع مطلوب.</value></data>
+
+	<data name="Common.RateLimite" xml:space="preserve"><value>تم تجاوز الحد المسموح به للطلبات.</value></data>
+	<data name="File.InvalidType" xml:space="preserve"><value>نوع الملف غير مسموح به.</value></data>
+	<data name="File.TooLarge" xml:space="preserve"><value>حجم الملف يتجاوز الحد الأقصى المسموح به.</value></data>
+	<data name="Payment.InvalidSignature" xml:space="preserve"><value>توقيع Webhook الخاص بـ Stripe غير صالح.</value></data>
+
+	<data name="PaymentAttempt.AmountRequired" xml:space="preserve"><value>مبلغ الدفع مطلوب.</value></data>
+	<data name="PaymentAttempt.FailureCodeRequired" xml:space="preserve"><value>رمز فشل عملية الدفع مطلوب.</value></data>
+	<data name="PaymentAttempt.PaymentIntentIdRequired" xml:space="preserve"><value>معرف Payment Intent مطلوب.</value></data>
+	<data name="PaymentAttempt.CheckoutSessionIdRequired" xml:space="preserve"><value>معرف جلسة الدفع الخاصة بـ Stripe مطلوب.</value></data>
+	<data name="PaymentAttempt.InvalidState" xml:space="preserve"><value>محاولة الدفع ليست في حالة الإنشاء.</value></data>
+	<data name="PaymentAttempt.CheckoutSessionAlreadySet" xml:space="preserve"><value>تم تعيين معرف جلسة الدفع بالفعل.</value></data>
+
+	<data name="Idempotency.KeyReusedWithDifferentRequest" xml:space="preserve"><value>تم استخدام نفس مفتاح Idempotency مع بيانات طلب مختلفة.</value></data>
+	<data name="Idempotency.UserIdRequired" xml:space="preserve"><value>معرف المستخدم مطلوب.</value></data>
+	<data name="Idempotency.RequestHashRequired" xml:space="preserve"><value>بصمة الطلب مطلوبة.</value></data>
+	<data name="Idempotency.InvalidExpiration" xml:space="preserve"><value>يجب أن يكون تاريخ انتهاء الصلاحية بعد تاريخ الإنشاء.</value></data>
+	<data name="Idempotency.ResponseBodyRequired" xml:space="preserve"><value>محتوى الاستجابة مطلوب.</value></data>
+
+	<data name="User.NotFound" xml:space="preserve"><value>المستخدم غير موجود.</value></data>
+	<data name="User.IdRequired" xml:space="preserve"><value>معرف المستخدم مطلوب.</value></data>
+	<data name="User.FullNameRequired" xml:space="preserve"><value>الاسم الكامل مطلوب.</value></data>
+	<data name="User.InvalidLanguage" xml:space="preserve"><value>اللغة المفضلة يجب أن تكون العربية أو الإنجليزية.</value></data>
+	<data name="User.AlreadyDeactivated" xml:space="preserve"><value>المستخدم غير نشط بالفعل.</value></data>
+	<data name="User.AlreadyActivated" xml:space="preserve"><value>المستخدم نشط بالفعل.</value></data>
+
+	<data name="ProcessedStripeEvent.EventIdIsRequired" xml:space="preserve"><value>معرف الحدث مطلوب.</value></data>
+	<data name="ProcessedStripeEvent.EventTypeIsRequired" xml:space="preserve"><value>نوع الحدث مطلوب.</value></data>
+
+	<data name="RefreshToken.UserIdRequired" xml:space="preserve"><value>معرف المستخدم مطلوب.</value></data>
+	<data name="RefreshToken.TokenHashRequired" xml:space="preserve"><value>بصمة الرمز مطلوبة.</value></data>
+	<data name="RefreshToken.InvalidExpiration" xml:space="preserve"><value>يجب أن يكون تاريخ انتهاء الصلاحية بعد تاريخ الإنشاء.</value></data>
+	<data name="RefreshToken.AlreadyRevoked" xml:space="preserve"><value>تم إلغاء هذا الرمز بالفعل.</value></data>
+	<data name="RefreshToken.Expired" xml:space="preserve"><value>انتهت صلاحية الرمز.</value></data>
+	<data name="RefreshToken.InvalidReplacementTokenId" xml:space="preserve"><value>معرف الرمز البديل غير صالح.</value></data>
+	<data name="RefreshToken.NotActive" xml:space="preserve"><value>الرمز غير نشط.</value></data>
+
+	<data name="Money.InvalidAmount" xml:space="preserve"><value>يجب أن يكون المبلغ أكبر من صفر.</value></data>
+	<data name="Money.CurrencyRequired" xml:space="preserve"><value>العملة مطلوبة.</value></data>
+	<data name="Money.InvalidCurrency" xml:space="preserve"><value>يجب أن تكون العملة رمزًا مكونًا من ثلاثة أحرف.</value></data>
+
+	<data name="Auth.CurrentPasswordRequired" xml:space="preserve"><value>كلمة المرور الحالية مطلوبة.</value></data>
+	<data name="Auth.NewPasswordRequired" xml:space="preserve"><value>كلمة المرور الجديدة مطلوبة.</value></data>
+	<data name="Auth.PasswordMinimumLength" xml:space="preserve"><value>يجب ألا تقل كلمة المرور عن 8 أحرف.</value></data>
+	<data name="Auth.PasswordConfirmationRequired" xml:space="preserve"><value>تأكيد كلمة المرور مطلوب.</value></data>
+	<data name="Auth.PasswordConfirmationMismatch" xml:space="preserve"><value>كلمة المرور الجديدة وتأكيدها غير متطابقين.</value></data>
+	<data name="Auth.EmailRequired" xml:space="preserve"><value>البريد الإلكتروني مطلوب.</value></data>
+	<data name="Auth.InvalidEmailFormat" xml:space="preserve"><value>صيغة البريد الإلكتروني غير صحيحة.</value></data>
+	<data name="Auth.PasswordRequired" xml:space="preserve"><value>كلمة المرور مطلوبة.</value></data>
+	<data name="Auth.RefreshTokenRequired" xml:space="preserve"><value>رمز تحديث الجلسة مطلوب.</value></data>
+	<data name="Auth.FullNameRequired" xml:space="preserve"><value>الاسم الكامل مطلوب.</value></data>
+	<data name="Auth.FullNameMaximumLength" xml:space="preserve"><value>يجب ألا يزيد الاسم الكامل عن 150 حرفًا.</value></data>
+	<data name="Auth.FullNameMinimumLength" xml:space="preserve"><value>يجب ألا يقل الاسم الكامل عن حرفين.</value></data>
+	<data name="Auth.PasswordUppercaseRequired" xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على حرف إنجليزي كبير واحد على الأقل.</value></data>
+	<data name="Auth.PasswordLowercaseRequired" xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على حرف إنجليزي صغير واحد على الأقل.</value></data>
+	<data name="Auth.PasswordDigitRequired" xml:space="preserve"><value>يجب أن تحتوي كلمة المرور على رقم واحد على الأقل.</value></data>
+
+	<data name="User.RoleRequired" xml:space="preserve"><value>الدور مطلوب.</value></data>
+	<data name="User.LanguageRequired" xml:space="preserve"><value>اللغة مطلوبة.</value></data>
+
+	<data name="Common.IdRequired" xml:space="preserve"><value>المعرف مطلوب.</value></data>
+	<data name="Common.PageNumberMustBePositive" xml:space="preserve"><value>يجب أن يكون رقم الصفحة أكبر من صفر.</value></data>
+	<data name="Common.PageSizeRange" xml:space="preserve"><value>يجب أن يكون حجم الصفحة بين 1 و100.</value></data>
+
+	<data name="Campaign.AmountMustBeGreaterThanZero" xml:space="preserve"><value>يجب أن يكون المبلغ أكبر من صفر.</value></data>
+	<data name="Campaign.CurrencyRequired" xml:space="preserve"><value>العملة مطلوبة.</value></data>
+	<data name="Campaign.InvalidCurrency" xml:space="preserve"><value>العملة يجب أن تكون EGP أو USD.</value></data>
+	<data name="Campaign.RowVersionRequired" xml:space="preserve"><value>قيمة RowVersion مطلوبة.</value></data>
+
+	<data name="Donation.AmountRange" xml:space="preserve"><value>يجب أن يكون المبلغ بين {0} و{1}.</value></data>
+</root>

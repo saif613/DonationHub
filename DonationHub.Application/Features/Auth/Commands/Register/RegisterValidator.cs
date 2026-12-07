@@ -1,35 +1,36 @@
-﻿using FluentValidation;
+﻿using DonationHub.Application.Common.Localization;
+using FluentValidation;
 
 namespace DonationHub.Application.Features.Auth.Commands.Register;
 
 public sealed class RegisterValidator: AbstractValidator<RegisterCommand>
 {
-    public RegisterValidator()
+    public RegisterValidator(IAppLocalizer localizer)
     {
         RuleFor(x => x.Email)
             .NotEmpty()
-            .WithMessage("Email is required")
+            .WithMessage(localizer.Get("Auth.EmailRequired"))
             .EmailAddress()
-            .WithMessage("Invalid email format");
+            .WithMessage(localizer.Get("Auth.InvalidEmailFormat"));
 
         RuleFor(x => x.FullName)
             .NotEmpty()
-            .WithMessage("FullName is required")
+            .WithMessage(localizer.Get("Auth.FullNameRequired"))
             .MaximumLength(150)
-            .WithMessage("FullName exceed 150 characters")
+            .WithMessage(localizer.Get("Auth.FullNameMaximumLength"))
             .MinimumLength(2)
-            .WithMessage("FullName too small");
+            .WithMessage(localizer.Get("Auth.FullNameMinimumLength"));
 
         RuleFor(x => x.Password)
             .NotEmpty()
-            .WithMessage("Password is required")
+            .WithMessage(localizer.Get("Auth.PasswordRequired"))
             .MinimumLength(8)
-            .WithMessage("Password must be at least 8 characters.")
+            .WithMessage(localizer.Get("Auth.PasswordMinimumLength"))
             .Matches("[A-Z]")
-            .WithMessage("Password must contain at least one uppercase letter.")
+            .WithMessage(localizer.Get("Auth.PasswordUppercaseRequired"))
             .Matches("[a-z]")
-            .WithMessage("Password must contain at least one lowercase letter.")
+            .WithMessage(localizer.Get("Auth.PasswordLowercaseRequired"))
             .Matches("[0-9]")
-            .WithMessage("Password must contain at least one digit.");
+            .WithMessage(localizer.Get("Auth.PasswordDigitRequired"));
     }
 }

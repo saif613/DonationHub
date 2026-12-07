@@ -1,8 +1,10 @@
 ﻿using Asp.Versioning;
 using DonationHub.Api.Extensions;
+using DonationHub.Application.Common.Localization;
 using DonationHub.Application.Features.Categories.Commands.CreateCategory;
 using DonationHub.Application.Features.Categories.Commands.DeleteCategory;
 using DonationHub.Application.Features.Categories.Commands.UpdateCategory;
+using DonationHub.Application.Features.Categories.DTOs.Responses;
 using DonationHub.Application.Features.Categories.Queries.GetAllCategories;
 using DonationHub.Application.Features.Categories.Queries.GetCategoryById;
 using DonationHub.Application.Features.Categories.Queries.GetPagedCategories;
@@ -20,40 +22,40 @@ namespace DonationHub.Api.Controllers.V1
     [Route("api/v{version:apiVersion}/[controller]")]
     [ApiController]
     [Authorize(Roles = Roles.Admin)]
-    public class CategoryController : ControllerBase
+    public class CategoryController : BaseApiController
     {
         private readonly IMediator _mediator;
 
-        public CategoryController(IMediator mediator)
+        public CategoryController(IMediator mediator, IErrorLocalizer errorLocalizer) : base(errorLocalizer)
         {
             _mediator = mediator;
         }
 
         [AllowAnonymous]
         [HttpGet]
-        [ProducesResponseType(typeof(IReadOnlyList<CategoryResponseDto>), StatusCodes.Status200OK)]        
-        public async Task<ActionResult<IReadOnlyList<CategoryResponseDto>>> GetAll(CancellationToken ct = default)
+        [ProducesResponseType(typeof(IReadOnlyList<PublicCategoryResponseDto>), StatusCodes.Status200OK)]        
+        public async Task<ActionResult<IReadOnlyList<PublicCategoryResponseDto>>> GetAll(CancellationToken ct = default)
         {
             var query = new GetAllCategoriesQuery();
 
             var result = await _mediator.Send(query, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
 
         [AllowAnonymous]
         [HttpGet("{id:guid}")]
-        [ProducesResponseType(typeof(CategoryResponseDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(PublicCategoryResponseDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<CategoryResponseDto>> GetById(Guid id, CancellationToken ct = default)
+        public async Task<ActionResult<PublicCategoryResponseDto>> GetById(Guid id, CancellationToken ct = default)
         {
             var result = await _mediator.Send(new GetCategoryByIdQuery(id), ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
@@ -69,7 +71,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(command, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return CreatedAtAction(nameof(GetById), new { id = result.Value.id, version = "1.0" }, result.Value);
         }
@@ -86,7 +88,7 @@ namespace DonationHub.Api.Controllers.V1
             var result = await _mediator.Send(command with {Id = id}, ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
@@ -101,21 +103,21 @@ namespace DonationHub.Api.Controllers.V1
            var result = await _mediator.Send(new DeleteCategoryCommand(id), ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return NoContent();
         }
 
         [AllowAnonymous]
         [HttpGet("paged")]
-        [ProducesResponseType(typeof(PagedResponse<CategoryResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(PagedResponse<PublicCategoryResponseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ValidationProblemDetails) , StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<PagedResponse<CategoryResponseDto>>> GetPaged([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
+        public async Task<ActionResult<PagedResponse<PublicCategoryResponseDto>>> GetPaged([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
         {
             var result = await _mediator.Send(new GetPagedCategoriesQuery(pageNumber, pageSize), ct);
 
             if (result.IsFailure)
-                return result.ToProblem(HttpContext);
+                return ToProblem(result);
 
             return Ok(result.Value);
         }
