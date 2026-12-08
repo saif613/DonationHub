@@ -314,7 +314,7 @@ This prevents cached data belonging to one authenticated user from being returne
 
 ## 8. API Documentation and Testing
 
-In the **Development** environment the API exposes OpenAPI with the Scalar UI:
+In the **Development** environment the API exposes OpenAPI with the Scalar UI.
 
 | What | URL |
 |------|-----|
@@ -323,7 +323,22 @@ In the **Development** environment the API exposes OpenAPI with the Scalar UI:
 
 Swagger UI is not configured in this project; Scalar is used instead.
 
-### Testing protected endpoints
+### 8.1 API Versioning
+
+The API uses **URL Segment Versioning** to manage API versions.
+
+Endpoints include the version in their URL:
+
+```http
+/api/v1/campaigns
+/api/v1/auth/login
+```
+
+OpenAPI documentation is generated for each configured API version. Scalar is used to explore and test the API endpoints.
+
+**Current API version:** `v1`
+
+### 8.2 Testing Protected Endpoints
 
 1. Open Scalar.
 2. Call `POST /api/v1/auth/login` with the seeded credentials.
@@ -333,7 +348,39 @@ Swagger UI is not configured in this project; Scalar is used instead.
 
 ---
 
-## 9. Localization (Arabic & English)
+## 9. Rate Limiting
+
+The application uses ASP.NET Core's built-in **Rate Limiting Middleware** with the **Fixed Window** algorithm to protect API endpoints from excessive requests.
+
+### 9.1 Rate Limiting Policies
+
+The following limits are configured:
+
+| Policy | Limit | Partition Key |
+|---|---:|---|
+| Global | 100 requests/minute | Client IP |
+| Auth | 10 requests/minute | Client IP |
+| Donations | 20 requests/minute | User ID |
+
+### 9.2 Policy Application
+
+- **Global:** Applied to all API requests.
+- **Auth:** Applied to Login, Register, and Refresh Token endpoints.
+- **Donations:** Applied to donation creation endpoints.
+
+### 9.3 Rate Limit Rejection
+
+When a client exceeds the configured limit, the API returns:
+
+- HTTP `429 Too Many Requests`.
+- A `Retry-After` response header indicating when the client can retry.
+- A localized ProblemDetails response containing the error code `Common.RateLimited`.
+
+Rate limit values are configurable through the `RateLimitOptions` section in `appsettings.json`.
+
+---
+
+## 10. Localization (Arabic & English)
 
 The API supports Arabic and English localization. Clients select the response language by sending the `Accept-Language` HTTP header.
 
@@ -377,15 +424,15 @@ The response contains campaign content in Arabic. Sending `Accept-Language: en` 
 
 ---
 
-## 10. Design Decisions
+## 11. Design Decisions
 
-### 9.1 Separating the Domain User from the Identity User
+### 11.1 Separating the Domain User from the Identity User
 
 Authentication data (email, password hash, roles) lives in `ApplicationUser` (Infrastructure/Identity, managed by ASP.NET Core Identity), while business data (full name, preferred language, active status, audit fields) lives in the `User` domain entity. Both share the same `Id`.
 
 This keeps the Domain layer free from any dependency on ASP.NET Core Identity, so the domain model can be tested in isolation and the identity provider can be replaced without touching business logic. The cost is that some operations (e.g. creating a user) must create both records inside one transaction.
 
-### 9.2 Data Access: All Operations Go Through Repositories + Unit of Work
+### 11.2 Data Access: All Operations Go Through Repositories + Unit of Work
 
 Both writes and reads go through the repository interfaces (generic and specific, such as `ICategoryRepository`) and the Unit of Work, instead of using `DbContext` directly for reads as suggested by **SRS §3.3, Rule 5**.
 
@@ -397,7 +444,7 @@ The reasons:
 
 Read queries inside the repositories still use `AsNoTracking`, and entities are mapped to response DTOs in the service layer. The trade-off is that reads load full entities instead of projecting only the needed columns with `Select()`; this can be optimized later with dedicated repository methods if needed.
 
-### 9.3 Result Pattern: Centralized Error Handling
+### 11.3 Result Pattern: Centralized Error Handling
 
 The project uses the **Result Pattern** to represent expected application and business failures explicitly instead of relying on exceptions for normal failure scenarios.
 
@@ -410,7 +457,7 @@ The main reasons for this decision are:
 
 Exceptions are still used for unexpected or exceptional situations, while the Result Pattern handles expected failures such as validation errors and business rule violations.
 
-### 9.4 Concurrency Handling: Optimistic Concurrency with RowVersion and Retry
+### 11.4 Concurrency Handling: Optimistic Concurrency with RowVersion and Retry
 
 The application uses **Optimistic Concurrency Control** to prevent lost updates when multiple donations are processed concurrently against the same campaign.
 
@@ -429,7 +476,7 @@ This approach handles concurrent updates while preserving Domain Encapsulation a
 
 ---
 
-## 11. Security Considerations
+## 12. Security Considerations
 
 - JWT Bearer authentication protects secured endpoints.
 - Passwords are managed by ASP.NET Core Identity.
@@ -440,7 +487,7 @@ This approach handles concurrent updates while preserving Domain Encapsulation a
 
 ---
 
-## 12. Notes
+## 13. Notes
 
 - Do not commit User Secrets or production credentials.
 - Apply migrations before running the application.
