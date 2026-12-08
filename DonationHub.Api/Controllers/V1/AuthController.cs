@@ -11,6 +11,7 @@ using DonationHub.Application.Features.Auth.Queries.GetCurrentUser;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using TokenResponseDto = DonationHub.Application.Features.Auth.DTOs.Response.TokenResponseDto;
 
 namespace DonationHub.Api.Controllers.V1
@@ -28,6 +29,7 @@ namespace DonationHub.Api.Controllers.V1
         }
 
         [AllowAnonymous]
+        [EnableRateLimiting("auth")]
         [HttpPost("register")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -43,6 +45,7 @@ namespace DonationHub.Api.Controllers.V1
         }
 
         [AllowAnonymous]
+        [EnableRateLimiting("auth")]
         [HttpPost("login")]
         [ProducesResponseType(typeof(TokenResponseDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
@@ -57,6 +60,7 @@ namespace DonationHub.Api.Controllers.V1
         }
 
         [AllowAnonymous]
+        [EnableRateLimiting("auth")]
         [HttpPost("refresh")]
         [ProducesResponseType(typeof(TokenResponseDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]

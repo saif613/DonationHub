@@ -74,7 +74,7 @@ namespace DonationHub.Domain.Common.Results
 
         public static class Common
         {
-            public static readonly Error RateLimited = new("Common.RateLimite", "Rate limit exceeded", ErrorType.TooManyRequests);
+            public static readonly Error RateLimited = new("Common.RateLimited", "Rate limit exceeded", ErrorType.TooManyRequests);
         }
 
         public static class File
