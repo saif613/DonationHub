@@ -8,6 +8,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DonationHub.Api.Controllers.V1
 {
@@ -24,10 +25,11 @@ namespace DonationHub.Api.Controllers.V1
         }
 
         [HttpPost("/api/v1/campaigns/{campaignId:guid}/donations")]
+        [EnableRateLimiting("donations")]
         public async Task<ActionResult> CreateDonation([FromRoute] Guid campaignId, [FromBody] CreateDonationCommand command, CancellationToken ct)
         {
             var request = command with { CampaignId = campaignId };
-            var result = await _mediator.Send(command, ct);
+            var result = await _mediator.Send(request, ct);
 
             if (result.IsFailure)
                 return ToProblem(result);
