@@ -476,18 +476,86 @@ This approach handles concurrent updates while preserving Domain Encapsulation a
 
 ---
 
-## 12. Security Considerations
+## 12. Background Jobs (Hangfire)
 
-- JWT Bearer authentication protects secured endpoints.
+The application uses **Hangfire** to run background jobs outside the HTTP request-response lifecycle. This keeps long-running or retryable work from blocking API requests.
+
+### 12.1 SQL Server Persistent Storage
+
+Hangfire is configured with SQL Server persistent storage through `UseSqlServerStorage`, using the application's `DefaultConnection` connection string.
+
+Hangfire stores job definitions, states, queues, and scheduling information in SQL Server. This means job information is persisted and is not lost when the API process restarts.
+
+### 12.2 Hangfire Server
+
+`AddHangfireServer()` registers the Hangfire Server and starts its background workers.
+
+- `AddHangfire(...)` configures Hangfire and its storage.
+- `AddHangfireServer()` starts the workers that fetch and execute queued jobs.
+
+### 12.3 Automatic Retries
+
+A global `AutomaticRetryAttribute` is configured with `Attempts = 3`. When a job throws an exception, Hangfire schedules it for automatic retry.
+
+The configured value means **three retries after the initial execution**, not three executions in total. If the initial execution and all retries fail, the job reaches the `Failed` state.
+
+### 12.4 Failure Logging
+
+A global `HangfireJobFailureLoggingFilter` observes failed job executions and writes them through `ILogger` at **Error** level.
+
+The log includes the Hangfire job identifier and exception details, making failed background work easier to trace and troubleshoot. The filter is registered in Dependency Injection and added to Hangfire's global job filters.
+
+### 12.5 Protected Hangfire Dashboard
+
+The Hangfire Dashboard is exposed at:
+
+```text
+https://localhost:7151/hangfire
+```
+
+It is protected using **HTTP Basic Authentication**. The credentials are bound to `HangfireDashboardOptions` and validated at application startup with `ValidateOnStart()`.
+
+For local development, configure the credentials using User Secrets:
+
+```bash
+dotnet user-secrets set "HangfireDashboard:Username" "your-dashboard-username" --project DonationHub.Api
+dotnet user-secrets set "HangfireDashboard:Password" "your-strong-dashboard-password" --project DonationHub.Api
+```
+
+For deployed environments, provide these values through environment variables or a secure secret store. Do not commit the credentials to source control.
+
+#### Why Basic Authentication instead of Identity?
+
+The API uses JWT Bearer Authentication. A browser that navigates directly to the Hangfire Dashboard does not automatically send the API's JWT access token.
+
+Protecting the Dashboard with Identity-based authorization would require a browser-compatible authentication flow, such as Cookie Authentication, or another mechanism to provide and validate a token.
+
+Basic Authentication was chosen as a simple, independent way to protect this operational dashboard without introducing a separate cookie-login flow solely for dashboard access.
+
+**Important:** These Basic Authentication credentials are separate from ASP.NET Core Identity users and roles. The Dashboard does not check whether the account belongs to the `Admin` role; anyone who knows the configured Dashboard credentials can access it.
+
+Security considerations:
+
+- Use HTTPS because Basic Authentication encodes credentials with Base64; it does not encrypt them.
+- Keep the credentials out of source control.
+- Use strong credentials and rotate them when necessary.
+- Restrict network access to trusted operators where possible.
+
+---
+
+## 13. Security Considerations
+
+- JWT Bearer authentication protects secured API endpoints.
 - Passwords are managed by ASP.NET Core Identity.
 - Refresh tokens are stored as hashes, not plain text.
-- Role-based authorization (`[Authorize(Roles = ...)]`) restricts administrative endpoints.
-- Secrets (JWT key, seed passwords, and connection credentials) live in User Secrets during development.
+- Role-based authorization (`[Authorize(Roles = ...)]`) restricts administrative API endpoints.
+- Hangfire Dashboard access is protected separately with Basic Authentication; it does not use Identity accounts or the `Admin` role.
+- Secrets (JWT key, seed passwords, connection credentials, and Hangfire Dashboard credentials) live in User Secrets during development and secure configuration in deployed environments.
 - User-specific data is not stored under shared cache keys.
 
 ---
 
-## 13. Notes
+## 14. Notes
 
 - Do not commit User Secrets or production credentials.
 - Apply migrations before running the application.
