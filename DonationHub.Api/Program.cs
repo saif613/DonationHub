@@ -2,23 +2,25 @@ using DonationHub.Api;
 using DonationHub.Api.Authorization;
 using DonationHub.Api.ExceptionHandlers;
 using DonationHub.Api.Extensions;
+using DonationHub.Api.Filters;
 using DonationHub.Api.Options;
 using DonationHub.Application;
 using DonationHub.Application.Common.Localization;
 using DonationHub.Domain.Common.Results;
 using DonationHub.Infrastructure;
 using DonationHub.Infrastructure.Persistence.Seeding;
+using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
-using Microsoft.Extensions.Options;
 using Scalar.AspNetCore;
 using System.Globalization;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
+
 
 builder.Services.AddOptions<RateLimitOptions>()
     .BindConfiguration(RateLimitOptions.SectionName)
@@ -141,6 +143,15 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddOptions<HangfireDashboardOptions>()
+    .BindConfiguration(HangfireDashboardOptions.SectionName)
+    .ValidateDataAnnotations()
+    .Validate(options => !string.IsNullOrWhiteSpace(options.Username) &&
+    !string.IsNullOrWhiteSpace(options.Password), "Hangfire Dashboard credentials are required.")
+    .ValidateOnStart();
+
+builder.Services.AddTransient<HangfireDashboardAuthorizationFilter>();
+
 builder.Services.AddLocalization(options =>
 {
     options.ResourcesPath = "Resources";
@@ -184,6 +195,22 @@ builder.Services.AddOpenApi("v1", option =>
 });
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
+var hangfireConnectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("DefaultConnection connection string was not found.");
+
+builder.Services.AddHangfire(configuration =>
+{
+    configuration.UseSqlServerStorage(hangfireConnectionString);
+});
+
+GlobalJobFilters.Filters.Add(new AutomaticRetryAttribute
+{
+    Attempts = 3,
+    OnAttemptsExceeded = AttemptsExceededAction.Fail
+});
+
+builder.Services.AddHangfireServer();
+
 // Authorization
 builder.Services.AddAuthorization(options =>
 {
@@ -198,8 +225,11 @@ builder.Services.AddApplicationServices();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddScoped<IAuthorizationHandler, CampaignOwnershipHandler>();
+builder.Services.AddSingleton<HangfireJobFailureLoggingFilter>();
 
 var app = builder.Build();
+
+GlobalJobFilters.Filters.Add(app.Services.GetRequiredService<HangfireJobFailureLoggingFilter>());
 
 app.UseRequestLocalization(localizationOptions);
 
@@ -225,8 +255,17 @@ app.UseCors(CorsOptions.PolicyName);
 app.UseAuthentication();
 
 app.UseRateLimiter();
+
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization =
+    [
+        app.Services.GetRequiredService<HangfireDashboardAuthorizationFilter>()
+    ]
+});
 
 app.Run();
