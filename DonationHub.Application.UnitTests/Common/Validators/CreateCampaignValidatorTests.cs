@@ -1,7 +1,9 @@
-﻿using DonationHub.Application.Features.Campaigns.Commands.CreateCampaign;
+﻿using DonationHub.Application.Common.Localization;
+using DonationHub.Application.Features.Campaigns.Commands.CreateCampaign;
 using DonationHub.Application.UnitTests.Common.TestData;
 using FluentAssertions;
 using FluentValidation.TestHelper;
+using Moq;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -14,7 +16,13 @@ namespace DonationHub.Application.UnitTests.Common.Validators
 
         public CreateCampaignValidatorTests()
         {
-            _validator = new CreateCampaignValidator();
+            var localizerMock = new Mock<IAppLocalizer>();
+
+            localizerMock
+                .Setup(x => x.Get(It.IsAny<string>()))
+                .Returns((string key) => key);
+
+            _validator = new CreateCampaignValidator(localizerMock.Object);
         }
 
         [Theory]

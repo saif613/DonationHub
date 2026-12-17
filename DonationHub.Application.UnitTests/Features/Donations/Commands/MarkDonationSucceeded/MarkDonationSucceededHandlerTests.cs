@@ -1,6 +1,7 @@
 ﻿using DonationHub.Application.Features.Donations.Commands.MarkDonationSucceeded;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
+using DonationHub.Application.Interfaces.Services.Caching;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Application.UnitTests.Common.TestData;
 using DonationHub.Domain.Common;
@@ -29,6 +30,8 @@ namespace DonationHub.Application.UnitTests.Features.Donations.Commands.MarkDona
         private readonly Mock<IReceiptNumberGenerator> _receiptNumberGenerator = new();
         private readonly Mock<ICurrentUserService> _currentUser = new();
         private readonly Mock<ILogger<MarkDonationSucceededHandler>> _logger = new();
+        private readonly Mock<ICacheInvalidationService> _cacheInvalidationService = new();
+        private readonly Mock<IReceiptJobScheduler> _receiptJobScheduler = new();
 
         private MarkDonationSucceededHandler CreateHandler()
         {
@@ -38,7 +41,9 @@ namespace DonationHub.Application.UnitTests.Features.Donations.Commands.MarkDona
                 _timeProvider,
                 _receiptNumberGenerator.Object,
                 _currentUser.Object,
-                _logger.Object);
+                _logger.Object,
+                _cacheInvalidationService.Object,
+                _receiptJobScheduler.Object);
         }
 
         private void SetupCurrentUser(Guid userId)

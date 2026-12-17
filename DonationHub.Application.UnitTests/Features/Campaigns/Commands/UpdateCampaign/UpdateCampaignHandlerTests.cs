@@ -3,6 +3,7 @@ using DonationHub.Application.Features.Campaigns.Commands.CreateCampaign;
 using DonationHub.Application.Features.Campaigns.Commands.UpdateCampaign;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
+using DonationHub.Application.Interfaces.Services.Caching;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Application.UnitTests.Common.TestData;
 using DonationHub.Domain.Common.Results;
@@ -25,6 +26,8 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.UpdateCa
             var categoryRepo = new Mock<ICategoryRepository>();
             var currentUser = new Mock<ICurrentUserService>();
             var campaignOwnershipService = new Mock<ICampaignOwnershipService>();
+            var cacheInvalidationService = new Mock<ICacheInvalidationService>();
+
 
             currentUser.Setup(x => x.UserId)
                 .Returns(data.CreatorId);
@@ -34,7 +37,7 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.UpdateCa
             campaignRepo.Setup(x => x.GetByIdAsync(campaign.Id, It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Campaign?)null);
 
-            var handler = new UpdateCampaignHandler(unitOfWork.Object, campaignRepo.Object, data.TimeProvider, currentUser.Object, categoryRepo.Object, campaignOwnershipService.Object);
+            var handler = new UpdateCampaignHandler(unitOfWork.Object, campaignRepo.Object, data.TimeProvider, currentUser.Object, categoryRepo.Object, campaignOwnershipService.Object, cacheInvalidationService.Object);
             
             var updateCommand = data.CreateUpdateCampaignCommand(campaign.Id);
 
@@ -57,6 +60,8 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.UpdateCa
             var categoryRepo = new Mock<ICategoryRepository>();
             var currentUser = new Mock<ICurrentUserService>();
             var campaignOwnershipService = new Mock<ICampaignOwnershipService>();
+            var cacheInvalidationService = new Mock<ICacheInvalidationService>();
+
 
 
             currentUser.Setup(x => x.UserId)
@@ -74,7 +79,7 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.UpdateCa
 
             campaignOwnershipService.Setup(x => x.CanManage(campaign)).Returns(true);
 
-            var handler = new UpdateCampaignHandler(unitOfWork.Object, campaignRepo.Object, data.TimeProvider, currentUser.Object, categoryRepo.Object, campaignOwnershipService.Object);
+            var handler = new UpdateCampaignHandler(unitOfWork.Object, campaignRepo.Object, data.TimeProvider, currentUser.Object, categoryRepo.Object, campaignOwnershipService.Object, cacheInvalidationService.Object);
 
             var updateCommand = data.CreateUpdateCampaignCommand(campaign.Id);            
 
