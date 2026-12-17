@@ -3,6 +3,7 @@ using DonationHub.Application.Common.Localization;
 using DonationHub.Application.Features.Campaigns.Queries.GetMyCampaigns;
 using DonationHub.Application.Features.Donations.Commands.CreateDonation;
 using DonationHub.Application.Features.Donations.Queries.GetDonationById;
+using DonationHub.Application.Features.Donations.Queries.GetDonationReceipt;
 using DonationHub.Application.Features.Donations.Queries.GetMyDonations;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -62,6 +63,19 @@ namespace DonationHub.Api.Controllers.V1
                 return ToProblem(result);
 
             return Ok(result.Value);
+        }
+
+        [HttpGet("/api/v1/donations/{id:guid}/receipt")]
+        public async Task<ActionResult> DownloadReceipt([FromRoute] Guid id,  CancellationToken ct)
+        {
+            var query = new GetDonationReceiptQuery(id);
+
+            var result = await _mediator.Send(query, ct);
+
+            if (result.IsFailure)
+                return ToProblem(result);
+
+            return File(result.Value, "application/pdf", $"Donation-Receipt-{id}.pdf");
         }
     }
 }

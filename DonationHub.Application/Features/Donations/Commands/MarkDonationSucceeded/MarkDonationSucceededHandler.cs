@@ -16,6 +16,7 @@ namespace DonationHub.Application.Features.Donations.Commands.MarkDonationSuccee
     public sealed class MarkDonationSucceededHandler : IRequestHandler<MarkDonationSucceededCommand, Result>
     {
         private const int MaxAttempts = 3;
+        private readonly IReceiptJobScheduler _receiptJobScheduler;
         private readonly IDonationRepository _donationRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly TimeProvider _timeProvider;
@@ -24,7 +25,7 @@ namespace DonationHub.Application.Features.Donations.Commands.MarkDonationSuccee
         private readonly ILogger<MarkDonationSucceededHandler> _logger;
         private readonly ICacheInvalidationService _cacheInvalidationService;
 
-        public MarkDonationSucceededHandler(IDonationRepository donationRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider, IReceiptNumberGenerator receiptNumberGenerator, ICurrentUserService currentUser, ILogger<MarkDonationSucceededHandler> logger, ICacheInvalidationService cacheInvalidationService)
+        public MarkDonationSucceededHandler(IDonationRepository donationRepository, IUnitOfWork unitOfWork, TimeProvider timeProvider, IReceiptNumberGenerator receiptNumberGenerator, ICurrentUserService currentUser, ILogger<MarkDonationSucceededHandler> logger, ICacheInvalidationService cacheInvalidationService, IReceiptJobScheduler receiptJobScheduler)
         {
             _donationRepository = donationRepository;
             _unitOfWork = unitOfWork;
@@ -33,6 +34,7 @@ namespace DonationHub.Application.Features.Donations.Commands.MarkDonationSuccee
             _currentUser = currentUser;
             _logger = logger;
             _cacheInvalidationService = cacheInvalidationService;
+            _receiptJobScheduler = receiptJobScheduler;
         }
 
         private DateTime GetUtcNow() => _timeProvider.GetUtcNow().UtcDateTime;
@@ -116,6 +118,8 @@ namespace DonationHub.Application.Features.Donations.Commands.MarkDonationSuccee
 
             if(result.IsSuccess)
             {
+                ScheduleReceiptGeneration(donationId);
+
                 await _cacheInvalidationService.InvalidateCampaignListsAsync(ct);
 
                 await _cacheInvalidationService.InvalidateCampaignDetailsAsync(campaignId, ct);
@@ -133,6 +137,20 @@ namespace DonationHub.Application.Features.Donations.Commands.MarkDonationSuccee
             }
 
             return result;
+        }
+
+        private void ScheduleReceiptGeneration(Guid donationId)
+        {
+            try
+            {
+                var jobId = _receiptJobScheduler.EnqueueReceiptGeneration(donationId);
+
+                _logger.LogInformation("Receipt generation job {JobId} scheduled for Donation {DonationId}", jobId, donationId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to schedule receipt generation for Donation {DonationId}", donationId);
+            }
         }
     }
 }

@@ -14,6 +14,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
+using QuestPDF.Drawing;
+using QuestPDF.Infrastructure;
 using Scalar.AspNetCore;
 using System.Globalization;
 using System.Text.Json.Serialization;
@@ -21,6 +23,7 @@ using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
+QuestPDF.Settings.License = LicenseType.Community;
 
 builder.Services.AddOptions<RateLimitOptions>()
     .BindConfiguration(RateLimitOptions.SectionName)
@@ -228,6 +231,15 @@ builder.Services.AddScoped<IAuthorizationHandler, CampaignOwnershipHandler>();
 builder.Services.AddSingleton<HangfireJobFailureLoggingFilter>();
 
 var app = builder.Build();
+
+var fontsPath = Path.Combine(AppContext.BaseDirectory, "Fonts");
+
+if (!Directory.Exists(fontsPath))
+{
+    throw new DirectoryNotFoundException($"Fonts directory not found: {fontsPath}");
+}
+
+FontManager.RegisterFontsFromDirectory(fontsPath);
 
 GlobalJobFilters.Filters.Add(app.Services.GetRequiredService<HangfireJobFailureLoggingFilter>());
 

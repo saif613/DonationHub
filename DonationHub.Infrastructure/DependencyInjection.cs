@@ -1,10 +1,12 @@
-﻿using DonationHub.Application.Common.Localization;
+﻿using DonationHub.Application.Common.Interfaces;
+using DonationHub.Application.Common.Localization;
 using DonationHub.Application.Events;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
 using DonationHub.Application.Interfaces.Services.Caching;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Application.Options;
+using DonationHub.Infrastructure.BackgroundJobs;
 using DonationHub.Infrastructure.Events;
 using DonationHub.Infrastructure.Identity;
 using DonationHub.Infrastructure.Implementaion.Repositories;
@@ -13,9 +15,11 @@ using DonationHub.Infrastructure.Implementaion.Services.Caching;
 using DonationHub.Infrastructure.Implementaion.UnitOfWorK;
 using DonationHub.Infrastructure.Localization;
 using DonationHub.Infrastructure.Options;
+using DonationHub.Infrastructure.Pdf;
 using DonationHub.Infrastructure.Persistence;
 using DonationHub.Infrastructure.Persistence.Interceptors;
 using DonationHub.Infrastructure.Persistence.Seeding;
+using DonationHub.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -79,6 +83,16 @@ namespace DonationHub.Infrastructure
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
+            services.AddOptions<FileStorageOptions>()
+                .Bind(configuration.GetSection(FileStorageOptions.SectionName))
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
+            services.AddOptions<ReceiptOrganizationOptions>()
+                .Bind(configuration.GetSection(ReceiptOrganizationOptions.SectionName))
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
             // Repositories and Unit of Work
             services.AddScoped<IUserRepository, UserRepository>(); 
             services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
@@ -95,6 +109,9 @@ namespace DonationHub.Infrastructure
             services.AddScoped<IReceiptNumberGenerator, ReceiptNumberGenerator>();
             services.AddScoped<IAppLocalizer, AppLocalizer>();
             services.AddScoped<IErrorLocalizer, ErrorLocalizer>();
+            services.AddScoped<IReceiptPdfGenerator, QuestPdfReceiptGenerator>();
+            services.AddScoped<IFileStorage, LocalFileStorage>();
+            services.AddScoped<IReceiptJobScheduler, HangfireReceiptJobScheduler>();
 
             services.AddScoped<DbSeeder>();
 

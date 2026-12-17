@@ -48,7 +48,7 @@
 	<data name="Campaign.EndDateNotReached" xml:space="preserve"><value>Campaign end date has not been reached yet.</value></data>
 	<data name="Campaign.CannotDeleteActiveCampaign" xml:space="preserve"><value>Cannot delete an active campaign. Cancel or complete it first.</value></data>
 
-	<data name="Donation.NotFound" xml:space="preserve"><value>Donation does not exist or does not belong to this user.</value></data>
+	<data name="Donation.NotFound" xml:space="preserve"><value>Donation does not exist.</value></data>
 	<data name="Donation.AmountOutOfRange" xml:space="preserve"><value>Donation amount is outside the allowed range.</value></data>
 	<data name="Donation.InvalidState" xml:space="preserve"><value>Donation is already in a final state and cannot be changed.</value></data>
 	<data name="Donation.CampaignIdRequired" xml:space="preserve"><value>Campaign ID is required.</value></data>

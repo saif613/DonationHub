@@ -56,7 +56,8 @@
 	<data name="Campaign.EndDateNotReached" xml:space="preserve"><value>لم يحن موعد انتهاء الحملة بعد.</value></data>
 	<data name="Campaign.CannotDeleteActiveCampaign" xml:space="preserve"><value>لا يمكن حذف حملة نشطة. يجب إلغاؤها أو إكمالها أولًا.</value></data>
 
-	<data name="Donation.NotFound" xml:space="preserve"><value>التبرع غير موجود أو لا يخص هذا المستخدم.</value></data>
+	<data name="Donation.NotFound" xml:space="preserve"><value>التبرع غير موجود.</value></data>
+	<data name="Donation.ReceiptNotReady" xml:space="preserve"><value>إيصال التبرع غير جاهز للتحميل حتى الآن.</value></data>
 	<data name="Donation.AmountOutOfRange" xml:space="preserve"><value>مبلغ التبرع خارج النطاق المسموح به.</value></data>
 	<data name="Donation.InvalidState" xml:space="preserve"><value>التبرع في حالة نهائية بالفعل ولا يمكن تغييره.</value></data>
 	<data name="Donation.CampaignIdRequired" xml:space="preserve"><value>معرف الحملة مطلوب.</value></data>
@@ -64,9 +65,13 @@
 	<data name="Donation.AmountRequired" xml:space="preserve"><value>مبلغ التبرع مطلوب.</value></data>
 	<data name="Donation.FailureReasonRequired" xml:space="preserve"><value>سبب فشل التبرع مطلوب.</value></data>
 
-	<data name="Common.RateLimite" xml:space="preserve"><value>تم تجاوز الحد المسموح به للطلبات.</value></data>
+	<data name="Common.RateLimited" xml:space="preserve"><value>تم تجاوز الحد المسموح به للطلبات.</value></data>
 	<data name="File.InvalidType" xml:space="preserve"><value>نوع الملف غير مسموح به.</value></data>
 	<data name="File.TooLarge" xml:space="preserve"><value>حجم الملف يتجاوز الحد الأقصى المسموح به.</value></data>
+	<data name="File.NotFound" xml:space="preserve"><value>الملف غير موجود.</value></data>
+	<data name="File.InvalidStream" xml:space="preserve"><value>يجب أن يكون الـ Stream قابلًا للقراءة.</value></data>
+	<data name="File.InvalidName" xml:space="preserve"><value>اسم الملف أو مساره غير صالح.</value></data>
+	<data name="File.InvalidContent" xml:space="preserve"><value>محتوى الملف غير صالح أو فارغ.</value></data>
 	<data name="Payment.InvalidSignature" xml:space="preserve"><value>توقيع Webhook الخاص بـ Stripe غير صالح.</value></data>
 
 	<data name="PaymentAttempt.AmountRequired" xml:space="preserve"><value>مبلغ الدفع مطلوب.</value></data>

@@ -1,4 +1,5 @@
 ﻿using DonationHub.Application.Features.Donations.DTOs.Responses;
+using DonationHub.Domain.Common.Results;
 using DonationHub.Domain.Entities;
 using DonationHub.Domain.Enums;
 using System;
@@ -20,5 +21,9 @@ namespace DonationHub.Application.Interfaces.Repositories
             int pageSize,
             CancellationToken ct = default);
         Task<Donation?> GetByIdWithCampaignAsync(Guid id, CancellationToken ct = default);
+
+        Task<ReceiptDataResponseDto?> GetReceiptDataAsync(Guid donationId, CancellationToken ct = default);
+
+        Task<Result> SetReceiptFileNameAsync(Guid donationId, string fileKey, DateTime utcNow, CancellationToken ct = default);
     }
 }

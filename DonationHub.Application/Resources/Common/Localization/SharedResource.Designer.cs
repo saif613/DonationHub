@@ -664,7 +664,7 @@ namespace DonationHub.Application.Resources.Common.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Donation does not exist or does not belong to this user..
+        ///   Looks up a localized string similar to Donation does not exist..
         /// </summary>
         internal static string Donation_NotFound {
             get {
