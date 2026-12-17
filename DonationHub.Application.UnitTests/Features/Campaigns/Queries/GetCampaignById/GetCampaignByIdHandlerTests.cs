@@ -1,6 +1,8 @@
 ﻿using DonationHub.Application.Features.Campaigns.DTOs.Response;
 using DonationHub.Application.Features.Campaigns.Queries.GetCampaignById;
 using DonationHub.Application.Interfaces.Repositories;
+using DonationHub.Application.Interfaces.Services.Caching;
+using DonationHub.Application.Options;
 using DonationHub.Application.UnitTests.Common.TestData;
 using DonationHub.Domain.ValueObjects;
 using FluentAssertions;
@@ -52,9 +54,15 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Queries.GetCampai
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(response);
 
+            var cacheService = new Mock<ICacheService>();
+
+            var cacheOptions = Microsoft.Extensions.Options.Options.Create(new CacheOptions());
+
             var handler = new GetCampaignByIdHandler(
                 campaignRepo.Object,
-                data.TimeProvider);
+                data.TimeProvider,
+                cacheService.Object,
+                cacheOptions);
 
             var query = new GetCampaignByIdQuery(campaign.Id, "en");
 
@@ -108,9 +116,15 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Queries.GetCampai
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(response);
 
+            var cacheService = new Mock<ICacheService>();
+
+            var cacheOptions = Microsoft.Extensions.Options.Options.Create(new CacheOptions());
+
             var handler = new GetCampaignByIdHandler(
                 campaignRepo.Object,
-                timeProvider);
+                data.TimeProvider,
+                cacheService.Object,
+                cacheOptions);
 
             var query = new GetCampaignByIdQuery(campaign.Id, "en");
 
@@ -165,9 +179,15 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Queries.GetCampai
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(response);
 
+            var cacheService = new Mock<ICacheService>();
+
+            var cacheOptions = Microsoft.Extensions.Options.Options.Create(new CacheOptions());
+
             var handler = new GetCampaignByIdHandler(
                 campaignRepo.Object,
-                timeProvider);
+                data.TimeProvider,
+                cacheService.Object,
+                cacheOptions);
 
             var query = new GetCampaignByIdQuery(campaign.Id, "en");
 

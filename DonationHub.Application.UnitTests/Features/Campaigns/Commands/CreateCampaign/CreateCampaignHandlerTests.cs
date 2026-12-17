@@ -1,6 +1,7 @@
 ﻿using DonationHub.Application.Features.Campaigns.Commands.CreateCampaign;
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Application.Interfaces.Services;
+using DonationHub.Application.Interfaces.Services.Caching;
 using DonationHub.Application.Interfaces.UnitOfWork;
 using DonationHub.Application.UnitTests.Common.TestData;
 using DonationHub.Domain.Common.Results;
@@ -25,6 +26,8 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.CreateCa
             var campaignRepo = new Mock<ICampaignRepository>();
             var categoryRepo = new Mock<ICategoryRepository>();
             var currentUser = new Mock<ICurrentUserService>();
+            var cacheInvalidationService = new Mock<ICacheInvalidationService>();
+
 
             currentUser.Setup(x => x.UserId)
                 .Returns(data.CreatorId);
@@ -32,7 +35,7 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.CreateCa
             categoryRepo.Setup(x => x.GetByIdAsync(data.CategoryId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync((Category?)null);
 
-            var handler = new CreateCampaignHandler(unitOfWork.Object, campaignRepo.Object, data.TimeProvider, currentUser.Object, categoryRepo.Object);
+            var handler = new CreateCampaignHandler(unitOfWork.Object, campaignRepo.Object, data.TimeProvider, currentUser.Object, categoryRepo.Object, cacheInvalidationService.Object);
 
             var command = data.CreateCampaignCommand();
 
@@ -54,6 +57,8 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.CreateCa
             var campaignRepo = new Mock<ICampaignRepository>();
             var categoryRepo = new Mock<ICategoryRepository>();
             var currentUser = new Mock<ICurrentUserService>();
+            var cacheInvalidationService = new Mock<ICacheInvalidationService>();
+
 
             currentUser.Setup(x => x.UserId)
                 .Returns(data.CreatorId);
@@ -69,7 +74,7 @@ namespace DonationHub.Application.UnitTests.Features.Campaigns.Commands.CreateCa
             campaignRepo.Setup(x => x.ExistsByTitleEnAsync(It.IsAny<string>(), null, It.IsAny<CancellationToken>()))
                .ReturnsAsync(false);
 
-            var handler = new CreateCampaignHandler(unitOfWork.Object, campaignRepo.Object, data.TimeProvider, currentUser.Object, categoryRepo.Object);
+            var handler = new CreateCampaignHandler(unitOfWork.Object, campaignRepo.Object, data.TimeProvider, currentUser.Object, categoryRepo.Object, cacheInvalidationService.Object);
 
             var command = data.CreateCampaignCommand();
 
