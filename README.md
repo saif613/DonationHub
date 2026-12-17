@@ -346,6 +346,19 @@ OpenAPI documentation is generated for each configured API version. Scalar is us
 4. Open the Authorization / Bearer section in Scalar and paste the token by itself, without the `Bearer ` prefix.
 5. Call the protected endpoints (for example, admin-only endpoints require the Admin account).
 
+### 8.3 Donation Receipt Download
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/api/v1/donations/{id}/receipt` | Donation Owner, Admin |
+
+The endpoint returns the generated receipt as a PDF file (`application/pdf`).
+
+- Only the donation owner or an Admin can download the receipt.
+- Requests from other users return `404 Not Found` to avoid revealing whether another user's donation exists.
+- If receipt generation has not completed yet, the API returns a localized `Donation.ReceiptNotReady` error.
+
+
 ---
 
 ## 9. Rate Limiting
@@ -540,6 +553,53 @@ Security considerations:
 - Keep the credentials out of source control.
 - Use strong credentials and rotate them when necessary.
 - Restrict network access to trusted operators where possible.
+
+### 12.6 Donation Receipt Generation
+
+The application generates a PDF receipt for each succeeded donation using **QuestPDF**. Receipt generation runs as a Hangfire background job, so PDF creation does not block the donation success request.
+
+#### Generation Flow
+
+1. `MarkDonationSucceededHandler` completes the donation and campaign updates inside the database transaction.
+2. After the transaction succeeds, the application enqueues a receipt-generation job through `IReceiptJobScheduler`.
+3. The Hangfire job dispatches `GenerateDonationReceiptCommand` through MediatR.
+4. The Application handler retrieves the receipt data and generates the PDF through the `IReceiptPdfGenerator` abstraction.
+5. The generated PDF is saved through `IFileStorage`.
+6. The relative file key is stored in `Donation.ReceiptFileName` so the receipt can be downloaded later.
+
+```text
+Donation Succeeded
+       |
+       v
+Transaction Committed
+       |
+       v
+Enqueue Hangfire Job
+       |
+       v
+Generate PDF using QuestPDF
+       |
+       v
+Save PDF using IFileStorage
+       |
+       v
+Update Donation.ReceiptFileName
+       |
+       v
+Download via API Endpoint
+```
+
+#### Design and Localization
+
+- **QuestPDF:** The Infrastructure implementation generates the PDF, while `IReceiptPdfGenerator` keeps the Application layer independent of the PDF library.
+- **Background processing:** Hangfire runs the generation job outside the HTTP request-response lifecycle. A failed job is reported as failed so Hangfire's automatic retry policy can retry it.
+- **File storage:** `IFileStorage` abstracts saving, opening, and deleting receipt files. The database stores a relative file key rather than a machine-specific absolute path.
+- **Download:** `GET /api/v1/donations/{id}/receipt` opens the stored file through `IFileStorage` and returns it as `application/pdf`.
+- **Access control:** Only the donation owner or an Admin can download a receipt. Other users receive `404 Not Found`.
+- **Language:** Receipt content follows the donor's `PreferredLanguage`, supporting Arabic (RTL) and English (LTR).
+- **Receipt content:** The PDF includes the receipt number, transaction date, campaign title, category, donor name, formatted amount and currency, and organization verification details.
+- **License:** QuestPDF is configured with the Community license during API startup.
+
 
 ---
 
