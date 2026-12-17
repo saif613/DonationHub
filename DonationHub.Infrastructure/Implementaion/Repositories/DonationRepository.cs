@@ -1,5 +1,6 @@
 ﻿using DonationHub.Application.Features.Donations.DTOs.Responses;
 using DonationHub.Application.Interfaces.Repositories;
+using DonationHub.Domain.Common.Results;
 using DonationHub.Domain.Entities;
 using DonationHub.Domain.Enums;
 using DonationHub.Infrastructure.Persistence;
@@ -93,6 +94,74 @@ namespace DonationHub.Infrastructure.Implementaion.Repositories
                     )).ToListAsync(ct);
 
             return (items, totalCount);
+        }
+
+        public async Task<ReceiptDataResponseDto?> GetReceiptDataAsync(Guid donationId, CancellationToken ct = default)
+        {
+            var receiptData = await _dbSet
+                .AsNoTracking()
+                .Where(d =>
+                d.Id == donationId &&
+                d.Status == DonationStatus.Succeeded)
+                .Join(
+                _context.Campaigns,
+                donation => donation.CampaignId,
+                campaign => campaign.Id,
+                (donation, campaign) => new { donation, campaign })
+                .Join(
+                _context.Categories,
+                x => x.campaign.CategoryId,
+                category => category.Id,
+                (x, category) => new
+                {
+                    x.donation,
+                    x.campaign,
+                    category
+                })
+                .Join(
+                _context.Set<User>(),
+                x => x.donation.DonorUserId,
+                donor => donor.Id,
+                (x, donor) => new ReceiptDataResponseDto(
+                    x.donation.ReceiptNumber!,
+                    x.donation.CompletedAt!.Value,
+                    
+                    donor.PreferredLanguage == "ar"
+                    ? x.campaign.TitleAr
+                    : x.campaign.TitleEn,
+                    
+                    donor.PreferredLanguage == "ar"
+                    ? x.category.NameAr
+                    : x.category.NameEn,
+                    
+                    donor.FullName,
+                    x.donation.Amount.Amount,
+                    x.donation.Amount.Currency,
+                    donor.PreferredLanguage
+                    ))
+                .FirstOrDefaultAsync(ct);
+
+            return receiptData;
+        }
+
+        public async Task<Result> SetReceiptFileNameAsync(Guid donationId, string fileKey, DateTime utcNow, CancellationToken ct = default)
+        {
+            var donation = await _dbSet.FirstOrDefaultAsync(d => d.Id == donationId, ct);
+
+            if (donation is null)
+                return Errors.Donation.NotFound;
+
+            if (string.IsNullOrWhiteSpace(fileKey))
+                return Errors.File.InvalidName;
+
+            var result = donation.SetReceiptFileName(fileKey, utcNow);
+
+            if (result.IsFailure)
+                return result.Error;
+
+            await _context.SaveChangesAsync(ct);
+
+            return Result.Success();
         }
     }
 }

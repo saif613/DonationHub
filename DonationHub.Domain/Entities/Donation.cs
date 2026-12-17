@@ -76,4 +76,19 @@ public class Donation : SoftDeletableEntity
 
         return Result.Success();
     }
+
+    public Result SetReceiptFileName(string fileName, DateTime utcNow)
+    {
+        if (Status != DonationStatus.Succeeded)
+            return Errors.Donation.InvalidState;
+
+        if (string.IsNullOrWhiteSpace(fileName))
+            return Errors.File.InvalidName;
+
+        ReceiptFileName = fileName;
+
+        MarkAsUpdated(utcNow, null);
+
+        return Result.Success();
+    }
 }

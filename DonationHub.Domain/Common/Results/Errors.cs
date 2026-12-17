@@ -23,8 +23,8 @@ namespace DonationHub.Domain.Common.Results
             public static readonly Error AccountDeactivated = new("Auth.AccountDeactivated", "Account is deactivated ", ErrorType.Forbidden);
             public static readonly Error FailedToAssignRole = new("Auth.FailedToAssignRole", "Failed to assign the requested role to the user", ErrorType.Failure);
             public static readonly Error PasswordChangeFailed = new("Auth.PasswordChangeFailed", "Failed to change password", ErrorType.Validation);
-            public static readonly Error EmailUpdateFailed = new("Auth.EmailUpdateFailed ", "Failed to update email", ErrorType.Failure);
-            public static readonly Error UserNameUpdateFailed = new("Auth.UserNameUpdateFailed ", "Failed to update username", ErrorType.Failure);
+            public static readonly Error EmailUpdateFailed = new("Auth.EmailUpdateFailed", "Failed to update email", ErrorType.Failure);
+            public static readonly Error UserNameUpdateFailed = new("Auth.UserNameUpdateFailed", "Failed to update username", ErrorType.Failure);
         }
 
         public static class Category
@@ -64,6 +64,7 @@ namespace DonationHub.Domain.Common.Results
         public static class Donation
         {
             public static readonly Error NotFound = new("Donation.NotFound", "Donation does not exist or owned", ErrorType.NotFound);
+            public static readonly Error ReceiptNotReady = new("Donation.ReceiptNotReady", "Donation receipt is not ready yet", ErrorType.Conflict);
             public static readonly Error AmountOutOfRange = new("Donation.AmountOutOfRange", "Amount outside DonationOptions range", ErrorType.UnprocessableEntity);
             public static readonly Error InvalidState = new("Donation.InvalidState", "Donation already in a final state", ErrorType.Conflict);
             public static readonly Error CampaignIdRequired = new("Donation.CampaignIdRequired", "Campaign ID is required", ErrorType.Validation);
@@ -81,6 +82,10 @@ namespace DonationHub.Domain.Common.Results
         {
             public static readonly Error InvalidType = new("File.InvalidType", "File signature not allowed", ErrorType.Validation);
             public static readonly Error TooLarge = new("File.TooLarge", "File exceeds max size", ErrorType.PayloadTooLarge);
+            public static readonly Error NotFound = new("File.NotFound", "File does not exist", ErrorType.NotFound);
+            public static readonly Error InvalidStream = new("File.InvalidStream", "Stream must be readable", ErrorType.Validation);
+            public static readonly Error InvalidName = new("File.InvalidName", "File name is required", ErrorType.Validation);
+            public static readonly Error InvalidContent = new("File.InvalidContent", "File content is required", ErrorType.Validation);
         }
 
         public static class Payment

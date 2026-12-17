@@ -6,7 +6,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>bfad08cf-b7d8-407c-9d81-12d42db7a570</UserSecretsId>
   </PropertyGroup>
-
+	
+	<ItemGroup>
+		<Content Include="..\DonationHub.Infrastructure\Fonts\**\*.ttf">
+			<Link>Fonts\%(RecursiveDir)%(Filename)%(Extension)</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</Content>
+	</ItemGroup>
+	
   <ItemGroup>
     <PackageReference Include="Asp.Versioning.Mvc" Version="10.2.1" />
     <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="10.2.1" />
