@@ -147,9 +147,7 @@ namespace DonationHub.Infrastructure.Pdf
             return Task.FromResult<Stream>(pdfStream);
         }
 
-        private void ComposeHeader(
-            IContainer container,
-            bool isArabic)
+        private void ComposeHeader(IContainer container, bool isArabic)
         {
             container.Column(column =>
             {

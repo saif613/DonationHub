@@ -3,6 +3,7 @@ using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Domain.Common.Results;
 using DonationHub.Domain.Entities;
 using DonationHub.Domain.Enums;
+using DonationHub.Infrastructure.Identity;
 using DonationHub.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -12,13 +13,13 @@ using System.Text;
 
 namespace DonationHub.Infrastructure.Implementaion.Repositories
 {
-    public class DonationRepository: GenericRepository<Donation>, IDonationRepository
+    public class DonationRepository : GenericRepository<Donation>, IDonationRepository
     {
         public DonationRepository(AppDbContext context) : base(context) { }
 
         public async Task<(IReadOnlyList<AdminDonationResponseDto> Items, int TotalCount)> GetAdminDonationsAsync(DonationStatus? status, Guid? campaignId, Guid? donorId, DateTime? from, DateTime? to, int pageNumber, int pageSize, CancellationToken ct = default)
         {
-            var query = _dbSet.AsNoTracking();                
+            var query = _dbSet.AsNoTracking();
 
             if (status.HasValue)
                 query = query.Where(d => d.Status == status.Value);
@@ -61,6 +62,47 @@ namespace DonationHub.Infrastructure.Implementaion.Repositories
             .Include(d => d.Campaign)
             .FirstOrDefaultAsync(d => d.Id == id, ct);
 
+        public async Task<DonationReceiptEmailDataDto?> GetDonationReceiptEmailDataAsync(Guid donationId, CancellationToken ct = default)
+        {
+            var emailData = await _dbSet
+                .AsNoTracking()
+                .Where(d =>
+                d.Id == donationId &&
+                d.Status == DonationStatus.Succeeded &&
+                d.ReceiptFileName != null &&
+                d.ReceiptNumber != null)
+                .Join(
+                _context.Set<ApplicationUser>(),
+                donation => donation.DonorUserId,
+                appUser => appUser.Id,
+                (donation, appUser) => new { donation, appUser })
+                .Join(
+                _context.Set<User>(),
+                x => x.donation.DonorUserId,
+                user => user.Id,
+                (x, user) => new { x.donation, x.appUser, user })
+                .Join(
+                _context.Campaigns,
+                x => x.donation.CampaignId,
+                campaign => campaign.Id,
+                (x, campaign) => new DonationReceiptEmailDataDto(
+                    x.appUser.Email!,
+                    x.user.FullName,
+                    x.user.PreferredLanguage == "ar"
+                    ? campaign.TitleAr
+                    : campaign.TitleEn,
+                    x.donation.ReceiptNumber!,
+                    x.donation.Amount.Amount,
+                    x.donation.Amount.Currency,
+                    x.donation.CompletedAt!.Value,
+                    x.user.PreferredLanguage,
+                    x.donation.ReceiptFileName!
+                    ))
+                .FirstOrDefaultAsync(ct);
+            
+            return emailData;
+        }
+
         public async Task<(IReadOnlyList<MyDonationResponseDto> Items, int TotalCount)> GetMyDonationsAsync(Guid donorUserId, string? sortBy, bool descending, int pageNumber, int pageSize, CancellationToken ct = default)
         {
             var query = _dbSet
@@ -89,7 +131,7 @@ namespace DonationHub.Infrastructure.Implementaion.Repositories
                 .Select(d => new MyDonationResponseDto(
                     d.Amount.Amount,
                     d.CreatedAt,
-                    d.Status,                    
+                    d.Status,
                     d.Campaign.TitleEn
                     )).ToListAsync(ct);
 
@@ -125,15 +167,15 @@ namespace DonationHub.Infrastructure.Implementaion.Repositories
                 (x, donor) => new ReceiptDataResponseDto(
                     x.donation.ReceiptNumber!,
                     x.donation.CompletedAt!.Value,
-                    
+
                     donor.PreferredLanguage == "ar"
                     ? x.campaign.TitleAr
                     : x.campaign.TitleEn,
-                    
+
                     donor.PreferredLanguage == "ar"
                     ? x.category.NameAr
                     : x.category.NameEn,
-                    
+
                     donor.FullName,
                     x.donation.Amount.Amount,
                     x.donation.Amount.Currency,

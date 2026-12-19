@@ -25,5 +25,7 @@ namespace DonationHub.Application.Interfaces.Repositories
         Task<ReceiptDataResponseDto?> GetReceiptDataAsync(Guid donationId, CancellationToken ct = default);
 
         Task<Result> SetReceiptFileNameAsync(Guid donationId, string fileKey, DateTime utcNow, CancellationToken ct = default);
+
+        Task<DonationReceiptEmailDataDto?> GetDonationReceiptEmailDataAsync(Guid donationId, CancellationToken ct = default);
     }
 }

@@ -2,6 +2,7 @@
 using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Domain.Entities;
 using DonationHub.Domain.Enums;
+using DonationHub.Infrastructure.Identity;
 using DonationHub.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -239,5 +240,34 @@ namespace DonationHub.Infrastructure.Implementaion.Repositories
                 )).FirstOrDefaultAsync(ct);
         }
 
+        public async Task<CampaignGoalReachedEmailDataDto?> GetGoalReachedEmailDataAsync(Guid campaignId, CancellationToken ct)
+        {
+            var emailData = await _dbSet
+                .AsNoTracking()
+                .Where(c => c.Id == campaignId && c.Status == CampaignStatus.Completed)
+                .Join(
+                _context.Set<User>(),
+                campaign => campaign.CreatedBy,
+                user => (Guid?)user.Id,
+                (campaign, user) => new { campaign, user })
+                .Join(
+                _context.Set<ApplicationUser>(),
+                x => x.user.Id,
+                appUser => appUser.Id,
+                (x, appUser) => new CampaignGoalReachedEmailDataDto(
+                    appUser.Email!,
+                    x.user.FullName,
+                    x.user.PreferredLanguage == "ar"
+                    ? x.campaign.TitleAr
+                    : x.campaign.TitleEn,
+                    x.campaign.GoalAmount.Amount,
+                    x.campaign.RaisedAmount,
+                    x.campaign.GoalAmount.Currency,
+                    x.user.PreferredLanguage
+                    ))
+                .FirstOrDefaultAsync(ct);
+            
+            return emailData;
+        }
     }
 }
