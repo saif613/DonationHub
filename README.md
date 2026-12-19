@@ -601,6 +601,49 @@ Download via API Endpoint
 - **License:** QuestPDF is configured with the Community license during API startup.
 
 
+
+### 12.7 Transactional Email Notifications
+
+The application implements transactional email notifications using **MailKit**, **MimeKit**, and **Hangfire**. Emails are sent by background jobs rather than directly during HTTP requests.
+
+#### Email Service and SMTP Configuration
+
+- `IEmailService` is defined in the Application layer, while its MailKit/MimeKit implementation resides in Infrastructure.
+- Supports HTML-formatted emails and optional attachments.
+- SMTP settings are configured through `EmailOptions`, including the host, port, sender email, and sender name.
+- SMTP credentials are supplied through User Secrets or environment variables. Do not commit credentials to source control.
+
+#### Supported Transactional Emails
+
+| Email | Hangfire Job | Description |
+|---|---|---|
+| Donation receipt | `SendDonationReceiptEmailJob` | Sends the donor a confirmation email with the generated PDF receipt attached. |
+| Campaign goal reached | `SendCampaignGoalReachedEmailJob` | Notifies the campaign owner when the campaign reaches its fundraising goal. |
+
+#### Campaign Goal Reached Email Flow
+
+1. A successful donation updates the campaign's raised amount through the domain method `RegisterSuccessfulDonation`.
+2. When the campaign transitions from `Active` to `Completed`, it raises `CampaignCompletedEvent`.
+3. The Unit of Work dispatches pending domain events after the database transaction commits.
+4. `DomainEventDispatcher` publishes `CampaignCompletedNotification` through MediatR.
+5. `CampaignCompletedHandler` schedules `SendCampaignGoalReachedEmailJob` through the campaign goal email job scheduler.
+6. The Hangfire job retrieves the campaign owner's email, preferred language, and campaign details, builds the appropriate email template, and sends the email through `IEmailService`.
+
+#### Email Localization
+
+- Email content and subject are generated according to the recipient's `PreferredLanguage` (`ar` or `en`).
+- Arabic emails use right-to-left HTML (`dir="rtl"` and `lang="ar"`).
+- English emails use left-to-right HTML (`dir="ltr"` and `lang="en"`).
+
+#### Background Processing and Failure Handling
+
+- Transactional emails are sent exclusively by Hangfire jobs, never directly inside HTTP requests.
+- Failed jobs use the application's configured automatic retry policy and failure logging. See Sections 12.3 and 12.4 for the retry and logging configuration.
+
+#### Local Development with Mailpit
+
+During development, Mailpit acts as the local SMTP server so outgoing emails can be inspected without sending real emails. Configure `EmailOptions` to use `localhost:1025` for the SMTP host and port, then inspect captured messages in the Mailpit web interface.
+
 ---
 
 ## 13. Security Considerations
