@@ -12,13 +12,16 @@ using DonationHub.Infrastructure.Identity;
 using DonationHub.Infrastructure.Implementaion.Repositories;
 using DonationHub.Infrastructure.Implementaion.Services;
 using DonationHub.Infrastructure.Implementaion.Services.Caching;
+using DonationHub.Infrastructure.Implementaion.Services.EmailTemplates;
 using DonationHub.Infrastructure.Implementaion.UnitOfWorK;
+using DonationHub.Infrastructure.Implementation.Services;
 using DonationHub.Infrastructure.Localization;
 using DonationHub.Infrastructure.Options;
 using DonationHub.Infrastructure.Pdf;
 using DonationHub.Infrastructure.Persistence;
 using DonationHub.Infrastructure.Persistence.Interceptors;
 using DonationHub.Infrastructure.Persistence.Seeding;
+using DonationHub.Infrastructure.Services.EmailTemplates;
 using DonationHub.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -93,6 +96,12 @@ namespace DonationHub.Infrastructure
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
 
+
+            services.AddOptions<EmailOptions>()
+                .Bind(configuration.GetSection(EmailOptions.SectionName))
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
             // Repositories and Unit of Work
             services.AddScoped<IUserRepository, UserRepository>(); 
             services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
@@ -112,6 +121,10 @@ namespace DonationHub.Infrastructure
             services.AddScoped<IReceiptPdfGenerator, QuestPdfReceiptGenerator>();
             services.AddScoped<IFileStorage, LocalFileStorage>();
             services.AddScoped<IReceiptJobScheduler, HangfireReceiptJobScheduler>();
+            services.AddScoped<IEmailService, EmailService>();
+            services.AddSingleton<IEmailTemplateService, EmailTemplateService>();
+            services.AddScoped<IReceiptEmailJobScheduler, HangfireReceiptEmailJobScheduler>();
+            services.AddScoped<ICampaignGoalReachedEmailJobScheduler, HangfireCampaignGoalReachedEmailJobScheduler>();
 
             services.AddScoped<DbSeeder>();
 

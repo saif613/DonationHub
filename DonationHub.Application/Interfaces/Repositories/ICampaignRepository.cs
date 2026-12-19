@@ -43,5 +43,7 @@ namespace DonationHub.Application.Interfaces.Repositories
             CancellationToken ct = default);
 
         Task<CampaignDetailsResponseDto?> GetDetailsByIdAsync(Guid id, string language, DateTime utcNow, CancellationToken ct = default);
+
+        Task<CampaignGoalReachedEmailDataDto?> GetGoalReachedEmailDataAsync(Guid campaignId, CancellationToken ct);
     }
 }

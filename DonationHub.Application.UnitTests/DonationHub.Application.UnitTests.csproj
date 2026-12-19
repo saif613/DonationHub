@@ -8,6 +8,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="TestFiles\TestReceipt.pdf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="TestFiles\TestReceipt.pdf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="FluentAssertions" Version="[7.0.0]" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.0" />
@@ -20,6 +30,7 @@
   <ItemGroup>
     <ProjectReference Include="..\DonationHub.Application\DonationHub.Application.csproj" />
     <ProjectReference Include="..\DonationHub.Domain\DonationHub.Domain.csproj" />
+    <ProjectReference Include="..\DonationHub.Infrastructure\DonationHub.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
