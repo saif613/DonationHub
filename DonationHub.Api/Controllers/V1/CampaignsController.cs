@@ -1,5 +1,4 @@
 ﻿using Asp.Versioning;
-using DonationHub.Api.Extensions;
 using DonationHub.Application.Common.Localization;
 using DonationHub.Application.Features.Campaigns.Commands.CampaignCancelled;
 using DonationHub.Application.Features.Campaigns.Commands.CreateCampaign;
@@ -11,14 +10,8 @@ using DonationHub.Application.Features.Campaigns.Queries.GetAllCampaignSuccessSt
 using DonationHub.Application.Features.Campaigns.Queries.GetCampaignById;
 using DonationHub.Application.Features.Campaigns.Queries.GetMyCampaigns;
 using DonationHub.Application.Features.Campaigns.Response.DTOs;
-using DonationHub.Application.Features.Categories.Commands.DeleteCategory;
-using DonationHub.Application.Features.Categories.Commands.UpdateCategory;
-using DonationHub.Application.Features.Categories.Queries.GetAllCategories;
-using DonationHub.Application.Features.Category.DTOs.Responses;
 using DonationHub.Application.Features.DTOs.Responses;
-using DonationHub.Application.Interfaces.Repositories;
 using DonationHub.Domain.Constants;
-using DonationHub.Domain.Entities;
 using DonationHub.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -34,14 +27,10 @@ namespace DonationHub.Api.Controllers.V1
     public class CampaignsController : BaseApiController
     {
         private readonly IMediator _mediator;
-        private readonly IAuthorizationService _authorizationService;
-        private readonly ICampaignRepository _campaignRepository;
 
-        public CampaignsController(IMediator mediator, IAuthorizationService authorizationService, ICampaignRepository campaignRepository, IErrorLocalizer errorLocalizer) : base(errorLocalizer)
+        public CampaignsController(IMediator mediator, IErrorLocalizer errorLocalizer) : base(errorLocalizer)
         {
             _mediator = mediator;
-            _authorizationService = authorizationService;
-            _campaignRepository = campaignRepository;
         }
 
         [Authorize(Roles = Roles.Admin + "," + Roles.CampaignManager)]
@@ -77,6 +66,7 @@ namespace DonationHub.Api.Controllers.V1
             return Ok(result.Value);
         }
 
+        [Authorize(Roles = Roles.Admin + "," + Roles.CampaignManager)]
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(UpdateResponseDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -86,14 +76,6 @@ namespace DonationHub.Api.Controllers.V1
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<UpdateResponseDto>> Update([FromRoute] Guid id, [FromBody] UpdateCampaignCommand command, CancellationToken ct)
         {
-            var campaign = await _campaignRepository.GetByIdAsync(id, ct);
-
-            if (campaign is null)
-                return NotFound();
-
-            if(!await CanManageCampaignAsync(campaign))
-                return NotFound();
-
             var result = await _mediator.Send(command with { Id = id }, ct);
 
             if (result.IsFailure)
@@ -102,6 +84,7 @@ namespace DonationHub.Api.Controllers.V1
             return Ok(result.Value);
         }
 
+        [Authorize(Roles = Roles.Admin + "," + Roles.CampaignManager)]
         [HttpDelete("{id:guid}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
@@ -110,14 +93,6 @@ namespace DonationHub.Api.Controllers.V1
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<ActionResult> Delete(Guid id, CancellationToken ct)
         {
-            var campaign = await _campaignRepository.GetByIdAsync(id, ct);
-
-            if (campaign is null)
-                return NotFound();
-
-            if (!await CanManageCampaignAsync(campaign))
-                return NotFound();
-
             var result = await _mediator.Send(new DeleteCampaignCommand(id), ct);
 
             if (result.IsFailure)
@@ -180,17 +155,10 @@ namespace DonationHub.Api.Controllers.V1
             return Ok(result.Value);
         }
 
+        [Authorize(Roles = Roles.Admin + "," + Roles.CampaignManager)]
         [HttpPatch("{id:guid}/cancel")]
         public async Task<ActionResult> Cancel(Guid id, CancellationToken ct)
         {
-            var campaign = await _campaignRepository.GetByIdAsync(id, ct);
-
-            if (campaign is null)
-                return NotFound();
-
-            if (!await CanManageCampaignAsync(campaign))
-                return NotFound();
-
             var result = await _mediator.Send(new CampaignCancelledCommand(id), ct);
 
             if (result.IsFailure)
@@ -212,12 +180,6 @@ namespace DonationHub.Api.Controllers.V1
                 return ToProblem(result);
 
             return Ok(result.Value);
-        }
-
-        private async Task<bool> CanManageCampaignAsync(Campaign campaign)
-        {
-            var result = await _authorizationService.AuthorizeAsync(User, campaign, "CampaignOwnership");
-            return result.Succeeded;
         }
     }
 }

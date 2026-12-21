@@ -1,19 +1,18 @@
-﻿using DonationHub.Api.Extensions;
+﻿using Asp.Versioning;
 using DonationHub.Application.Common.Localization;
-using DonationHub.Application.Features.Campaigns.Queries.GetMyCampaigns;
 using DonationHub.Application.Features.Donations.Commands.CreateDonation;
 using DonationHub.Application.Features.Donations.Queries.GetDonationById;
 using DonationHub.Application.Features.Donations.Queries.GetDonationReceipt;
 using DonationHub.Application.Features.Donations.Queries.GetMyDonations;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace DonationHub.Api.Controllers.V1
 {
-    [Route("api/[controller]")]
+    [ApiVersion("1.0")]
+    [Route("api/v{version:apiVersion}")]
     [ApiController]
     [Authorize]
     public class DonationController : BaseApiController
@@ -25,7 +24,7 @@ namespace DonationHub.Api.Controllers.V1
             _mediator = mediator;
         }
 
-        [HttpPost("/api/v1/campaigns/{campaignId:guid}/donations")]
+        [HttpPost("campaigns/{campaignId:guid}/donations")]
         [EnableRateLimiting("donations")]
         public async Task<ActionResult> CreateDonation([FromRoute] Guid campaignId, [FromBody] CreateDonationCommand command, CancellationToken ct)
         {
@@ -38,7 +37,7 @@ namespace DonationHub.Api.Controllers.V1
             return CreatedAtAction(nameof(GetDonationById), new { id = result.Value }, new {id = result.Value});
         }
 
-        [HttpGet("/api/v1/donations/{id:guid}")]
+        [HttpGet("donations/{id:guid}")]
         public async Task<ActionResult> GetDonationById([FromRoute] Guid id, CancellationToken ct)
         {
             var query = new GetDonationByIdQuery(id);
@@ -51,7 +50,7 @@ namespace DonationHub.Api.Controllers.V1
             return Ok(result.Value);
         }
 
-        [HttpGet("/api/v1/donations/mine")]
+        [HttpGet("donations/mine")]
         public async Task<ActionResult> GetMyDonations([FromQuery] string? sortBy,
             [FromQuery] bool descending = true, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
         {
@@ -65,7 +64,7 @@ namespace DonationHub.Api.Controllers.V1
             return Ok(result.Value);
         }
 
-        [HttpGet("/api/v1/donations/{id:guid}/receipt")]
+        [HttpGet("donations/{id:guid}/receipt")]
         public async Task<ActionResult> DownloadReceipt([FromRoute] Guid id,  CancellationToken ct)
         {
             var query = new GetDonationReceiptQuery(id);

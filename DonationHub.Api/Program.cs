@@ -14,6 +14,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.Extensions.Options;
 using QuestPDF.Drawing;
 using QuestPDF.Infrastructure;
 using Scalar.AspNetCore;
@@ -115,9 +116,7 @@ options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpC
     };
 });
 
-var corsSettings = builder.Configuration
-    .GetSection(CorsOptions.SectionName)
-    .Get<CorsOptions>() ?? new CorsOptions();
+
 
 builder.Services
     .AddOptions<CorsOptions>()
@@ -134,17 +133,6 @@ builder.Services
     options.AllowedHeaders.All(header =>
     !string.IsNullOrWhiteSpace(header)),"Invalid CORS configuration.")
     .ValidateOnStart();
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy(CorsOptions.PolicyName, policy =>
-    {
-        policy
-        .WithOrigins(corsSettings.AllowedOrigins)
-        .WithMethods(corsSettings.AllowedMethods)
-        .WithHeaders(corsSettings.AllowedHeaders);
-    });
-});
 
 builder.Services.AddOptions<HangfireDashboardOptions>()
     .BindConfiguration(HangfireDashboardOptions.SectionName)
@@ -170,7 +158,12 @@ var localizationOptions = new RequestLocalizationOptions
 {
     DefaultRequestCulture = new RequestCulture("en"),
     SupportedCultures = supportedCultures,
-    SupportedUICultures = supportedCultures
+    SupportedUICultures = supportedCultures,
+
+    RequestCultureProviders =
+    [
+        new AcceptLanguageHeaderRequestCultureProvider()
+    ]
 };
 
 builder.Services.AddControllers().AddJsonOptions(options =>
@@ -232,6 +225,8 @@ builder.Services.AddSingleton<HangfireJobFailureLoggingFilter>();
 
 var app = builder.Build();
 
+var corsSettings = app.Services.GetRequiredService<IOptions<CorsOptions>>().Value;
+
 var fontsPath = Path.Combine(AppContext.BaseDirectory, "Fonts");
 
 if (!Directory.Exists(fontsPath))
@@ -262,7 +257,13 @@ app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
-app.UseCors(CorsOptions.PolicyName);
+app.UseCors(policy =>
+{
+    policy
+        .WithOrigins(corsSettings.AllowedOrigins)
+        .WithMethods(corsSettings.AllowedMethods)
+        .WithHeaders(corsSettings.AllowedHeaders);
+});
 
 app.UseAuthentication();
 
