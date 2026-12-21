@@ -391,6 +391,58 @@ When a client exceeds the configured limit, the API returns:
 
 Rate limit values are configurable through the `RateLimitOptions` section in `appsettings.json`.
 
+
+### 9.4 How to Test Rate Limiting
+
+Run the API in the Development environment and use the configured limits from `RateLimitOptions`. The examples below use the local HTTPS URL from the launch profile. The `-k` option is intended for local development certificates only.
+
+#### Global Policy — 100 Requests per Minute per IP
+
+Send more than 100 requests from the same machine/IP address to a public endpoint:
+
+```bash
+for i in {1..105}; do
+  curl -k -s -o /dev/null -w "Request $i: HTTP %{http_code}\n" \
+    https://localhost:7151/api/v1/campaigns
+done
+```
+
+Requests beyond the global limit should return `429 Too Many Requests`.
+
+#### Authentication Policy — 10 Requests per Minute per IP
+
+Send more than 10 requests to an endpoint configured with the `auth` policy. Use a request body matching the API's login DTO:
+
+```bash
+for i in {1..12}; do
+  curl -k -s -o /dev/null -w "Request $i: HTTP %{http_code}\n" \
+    -X POST https://localhost:7151/api/v1/auth/login \
+    -H "Content-Type: application/json" \
+    -d '{"email":"admin@example.com","password":"YourPassword"}'
+done
+```
+
+The endpoint may return an authentication or validation response before the limit is reached. Requests over the configured limit should return `429 Too Many Requests`.
+
+#### Donations Policy — 20 Requests per Minute per User ID
+
+1. Log in and obtain an access token for a test user.
+2. Use the same token for more than 20 requests to the donation creation endpoint within the same fixed-window period.
+3. Use a valid campaign ID and a request body matching the donation creation DTO.
+4. Verify that requests beyond the configured limit return `429 Too Many Requests`.
+
+Run this test against a development database with test data. Successful requests may create donation records or trigger background processing, so do not use production data.
+
+#### What to Verify
+
+For a rejected request, verify:
+
+- The HTTP status is `429 Too Many Requests`.
+- The response body contains the localized ProblemDetails rate-limit error (`Common.RateLimited`).
+- The `Retry-After` header is present when retry timing metadata is supplied by the limiter.
+
+The Global limiter also applies to requests using the Auth or Donations policies. Wait for the fixed-window period to reset before repeating a test. Keep the number of requests below the Global limit when testing an endpoint-specific policy.
+
 ---
 
 ## 10. Localization (Arabic & English)
@@ -486,6 +538,65 @@ The approach is based on the following:
 If all retry attempts fail, the handler returns a `Campaign.ConcurrencyConflict` error.
 
 This approach handles concurrent updates while preserving Domain Encapsulation and ensuring that business rules remain enforced through the Domain Layer.
+
+
+### 11.5 Rate Limiting: Why Different Partition Keys Are Used
+
+The application uses different partition keys for authentication and donation creation because the caller's identity is not available in the same way for both operations.
+
+- **Authentication endpoints use the client IP address.** Login, registration, and refresh-token requests can be made before a user is authenticated. An authenticated User ID may not be available, so partitioning by IP limits repeated requests from the same network address.
+- **Donation creation uses the authenticated User ID.** Donation creation is performed by an authenticated user, so the application can apply a separate limit to each user rather than making all users share one counter.
+
+The Global policy is also partitioned by client IP and applies across API requests. The Auth and Donations policies provide additional endpoint-specific limits.
+
+IP-based limiting has a trade-off: users behind the same NAT or proxy may share a public IP address and therefore share a counter. Behind a reverse proxy, forwarded client IP information must only be trusted when the proxy is explicitly configured as trusted; otherwise, clients may spoof forwarded headers.
+
+### 11.6 CORS Is Not a Server-Side Security Mechanism
+
+CORS (Cross-Origin Resource Sharing) is a browser-enforced mechanism that controls whether JavaScript running on one origin can read responses from another origin.
+
+CORS does not authenticate users, authorize access to resources, or stop direct HTTP requests from tools such as `curl` and Postman or from server-side clients. Those clients do not enforce browser CORS rules.
+
+The application uses CORS to allow configured frontend origins, methods, and headers. Actual access protection is provided separately through JWT authentication, role-based authorization, and resource-based authorization. Server-side validation and other security controls are still required.
+
+### 11.7 When SaveChangesAsync Is Enough and When an Explicit Transaction Is Needed
+
+A single `SaveChangesAsync()` call is generally sufficient when all related changes are tracked by the same EF Core `DbContext` and are saved together. With a relational provider such as SQL Server, EF Core normally wraps the changes in one `SaveChanges` call in a transaction, so those database changes are committed atomically.
+
+An explicit database transaction is useful when one business operation spans multiple database operations or multiple `SaveChangesAsync()` calls that must succeed or fail together. It also gives the application control over the commit and rollback boundary.
+
+For donation processing, marking a donation as succeeded and updating the related campaign's `RaisedAmount` must remain consistent. The application performs these updates inside the same explicit transaction so that one cannot be committed without the other. Domain events that depend on the committed state are dispatched after the transaction commits.
+
+A database transaction does not automatically include external side effects such as sending an email or generating a PDF file. Those operations are handled separately through background jobs.
+
+### 11.8 ReceiptNumber: Preventing Duplicate Receipt Numbers
+
+Donation receipt numbers are generated using a SQL Server sequence named `dbo.ReceiptNumberSequence`.
+
+A SQL Server sequence generates distinct values when multiple requests obtain values concurrently. Each call to `NEXT VALUE FOR` obtains a new sequence value, which the application formats as a receipt number, for example:
+
+```text
+DN-2026-000042
+```
+
+This avoids an unsafe application-side approach such as reading the latest receipt number, incrementing it in memory, and saving the result. Two concurrent requests could read the same previous value and generate a duplicate.
+
+Sequence values are not guaranteed to be gapless. A value can be consumed even if the surrounding donation transaction later rolls back. The requirement is uniqueness, not an uninterrupted sequence. A unique database constraint or index on the persisted receipt-number column can provide an additional integrity safeguard if configured.
+
+### 11.9 Resource-Based Authorization: Why a Role Check Is Not Enough
+
+A role check answers **what kind of operation a user may attempt**; it does not establish **whether the user owns the specific campaign being modified**.
+
+For example, two users may both have the `CampaignManager` role, but each manager should only be allowed to update or delete campaigns they own. Checking only `[Authorize(Roles = "Admin,CampaignManager")]` confirms that the caller has an allowed role, but it does not compare the caller's ID with the campaign owner's ID.
+
+The application therefore separates the checks:
+
+- **Controller – Role-based authorization:** Restricts campaign management endpoints to allowed roles, such as `Admin` and `CampaignManager`.
+- **Application Handler – Resource-based authorization:** Loads the campaign and checks whether the current user is its owner or an Admin before performing the requested operation.
+
+Keeping the ownership check in the handler places the decision next to the use case and the resource. It also protects the operation if it is invoked through another entry point rather than the HTTP controller.
+
+Unauthorized access can return the same `NotFound` result used for a missing campaign, avoiding unnecessary disclosure of resource existence.
 
 ---
 
