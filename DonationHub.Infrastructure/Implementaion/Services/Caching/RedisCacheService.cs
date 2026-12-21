@@ -49,11 +49,15 @@ namespace DonationHub.Infrastructure.Implementaion.Services.Caching
 
             var keys = await _database.SetMembersAsync(groupKey);
 
-            foreach(var key in keys)
+            foreach (var key in keys)
             {
+                ct.ThrowIfCancellationRequested();
+
                 await _cache.RemoveAsync(key.ToString(), ct);
-                await _database.HashDeleteAsync(KeyGroupsHash, key);
             }
+
+            if (keys.Length > 0)
+                await _database.HashDeleteAsync(KeyGroupsHash, keys);
 
             await _database.KeyDeleteAsync(groupKey);
         }
